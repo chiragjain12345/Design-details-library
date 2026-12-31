@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Details Library</title>
+<meta name="description" content="Small design details for kids' learning games, each with a before and an after.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%233557C5' d='M7.5 4h9L21 9.5 12 21 3 9.5z'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Outfit";src:url("fonts/outfit-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --ink:#0E1A40; --cobalt:#3557C5; --cobalt-dark:#223C92; --mist:#EEF2FF; --paper:#F6F7FA;
+  --line:#D9DFEC; --mute:#56607A; --good:#1B7F48; --good-bg:#E4F5EB; --amber:#95510A; --amber-bg:#FFF1DC;
+  --bad:#B3261E; --bad-bg:#FDEAE8; --gold:#F6B73C; --out:cubic-bezier(.16,1,.3,1);
+  --font:"Outfit",system-ui,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--ink);font:400 16px/1.5 var(--font)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:20px;top:-60px;background:#fff;padding:10px 16px;border-radius:10px;z-index:9}
+.skip:focus{top:20px}
+
+/* ---------- Page ---------- */
+.panel{margin:14px;background:var(--paper);border-radius:28px;padding:36px 36px 48px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;max-width:1240px;margin:0 auto 28px}
+.top h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.top p{margin-top:10px;max-width:56ch;color:var(--mute);font-size:17px}
+.games{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.games a{color:var(--cobalt);text-underline-offset:3px}
+.layout{display:grid;grid-template-columns:216px minmax(0,1fr);gap:36px;max-width:1240px;margin:0 auto}
+.side{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+.side a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.side a span{color:var(--mute);font-weight:400}
+.side a:hover{background:#E9EDF8}
+.side a.here{background:var(--ink);color:#fff}
+.side a.here span{color:#C5CDE6}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.tools input,.tools select{height:46px;border:1px solid #AEB7CD;border-radius:12px;background:#fff;padding:0 14px}
+.tools input{flex:1 1 220px;min-width:0}
+.tools input::placeholder{color:#667089}
+.tools select{flex:0 1 auto}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%230E1A40' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center!important;padding-right:38px!important}
+.count{color:var(--mute);font-size:15px;min-height:24px}
+.calm-note{background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+.group{margin-top:34px}
+.group>h2{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px}
+.empty{background:#fff;border-radius:18px;padding:36px;text-align:center;margin-top:20px}
+.empty p{margin-bottom:14px}
+
+/* ---------- One detail ---------- */
+.item{background:#fff;border:1px solid var(--line);border-radius:20px;margin-bottom:18px;overflow:hidden;scroll-margin-top:20px}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px 14px}
+.item h3{font-size:20px;font-weight:600;line-height:1.25}
+.item-head p{color:var(--mute);margin-top:2px}
+.both{flex:none;min-height:44px;padding:0 16px;border:1px solid #AEB7CD;border-radius:22px;background:#fff;font-weight:500}
+.both:hover{background:var(--mist);border-color:var(--cobalt)}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.side-panel{min-width:0;display:flex;flex-direction:column;background:#F3F4F8}
+.side-panel+.side-panel{border-left:1px solid var(--line);background:#fff}
+.side-panel h4{font-size:14px;font-weight:600;padding:10px 16px 0;color:var(--mute)}
+.side-panel+.side-panel h4{color:var(--cobalt)}
+.stage{flex:1;min-height:206px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px 18px 20px;text-align:center}
+.fit{display:flex;gap:12px;align-items:flex-start;padding:14px 20px}
+.fit p{padding-top:2px}
+.tag{flex:none;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;line-height:22px}
+.tag.yes{background:var(--good-bg);color:#14643A}
+.tag.maybe{background:var(--amber-bg);color:var(--amber)}
+.tag.no{background:#E8EAF0;color:#48506A}
+.code{border-top:1px solid var(--line)}
+.code summary{padding:11px 20px;cursor:pointer;font-weight:500;color:var(--cobalt);min-height:44px}
+.code-box{position:relative;background:#101B3F;color:#E6ECFF}
+.code pre{margin:0;padding:18px 96px 18px 20px;overflow:auto;font:400 14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;right:12px;top:12px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #5D6CA5;background:#1D2B5C;color:#fff}
+
+/* ---------- Shared demo parts ---------- */
+.btn{min-height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--cobalt);color:#fff;font-weight:600}
+.btn.quiet{background:#fff;color:var(--ink);border:1px solid #AEB7CD}
+.btn.plain{background:none;color:var(--ink);font-weight:500}
+.btn.small{min-height:44px;padding:0 14px;font-size:15px}
+.btn:disabled{background:#DDE1EB;color:#48506A;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.say{min-height:24px;font-size:15px;color:var(--mute)}
+.say.good{color:var(--good)} .say.bad{color:var(--bad)}
+.art{width:56px;height:56px;display:block}
+.ico{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{width:48px;height:48px;border-radius:50%;border:1px solid #C3CBDD;background:#fff;display:grid;place-items:center;padding:0;color:var(--ink)}
+.field{display:grid;gap:5px;text-align:left;width:min(250px,100%)}
+.field label,.field .lab{font-size:15px;font-weight:500}
+.field input,.field select,.inp{width:100%;height:46px;border:1px solid #8E98B3;border-radius:12px;background:#fff;padding:0 13px}
+.field small{color:var(--mute);font-size:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;width:min(280px,100%)}
+.big{font-size:42px;font-weight:700;line-height:1.1}
+.scroller{width:min(270px,100%);height:176px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;position:relative}
+.scroller p{padding:12px 16px 0}
+.phone{position:relative;width:224px;height:204px;border:5px solid var(--ink);border-radius:24px;background:#DCE6FF;overflow:hidden}
+
+/* ---------- Buttons and taps ---------- */
+.tactile{box-shadow:0 6px 0 var(--cobalt-dark);transition:transform .12s ease,box-shadow .12s ease}
+.tactile:active{transform:translateY(5px);box-shadow:0 1px 0 var(--cobalt-dark)}
+.play{width:96px;height:96px;border-radius:50%;background:var(--cobalt);display:grid;place-items:center}
+.play svg{width:52px;height:52px;fill:#fff}
+.labelled{display:flex;gap:10px}
+.labelled button{display:grid;justify-items:center;gap:4px;min-width:72px;padding:10px 8px;border-radius:14px;border:1px solid #C3CBDD;background:#fff;font-size:15px;font-weight:500}
+.hold{position:relative;overflow:hidden;background:var(--bad);touch-action:none;user-select:none;-webkit-user-select:none}
+.hold i{position:absolute;inset:0;background:#6E120D;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.hold.holding i{transform:scaleX(1);transition:transform 1s linear}
+.hold span{position:relative}
+.pull{width:100%;height:120px;display:grid;place-items:center;border:1px dashed #AEB7CD;border-radius:16px}
+.pull .btn,.pull b{transition:transform .25s var(--out)}
+.prog{position:relative;overflow:hidden;width:210px}
+.prog i{position:absolute;inset:0;background:var(--cobalt-dark);transform:scaleX(0);transform-origin:left}
+.prog span{position:relative;font-variant-numeric:tabular-nums}
+.prog.busy:disabled{background:#7C93DC;color:#fff}
+.sw{width:78px;height:44px;border:0;border-radius:22px;background:#7D869C;position:relative;padding:0}
+.sw i{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:18px;background:#fff}
+.sw[aria-checked=true]{background:var(--good)} .sw[aria-checked=true] i{left:38px}
+.sw.squash{transition:background .25s} .sw.squash i{transition:left .28s var(--out),width .16s ease-out}
+.sw.squash:active i,.sw.squash.pressed i{width:48px}
+.sw.squash[aria-checked=true]:active i,.sw.squash[aria-checked=true].pressed i{left:26px}
+.opt{min-height:46px;padding:0 18px;border:1px solid #AEB7CD;border-radius:12px;background:#fff;font-weight:500}
+.nofocus .opt:focus-visible{outline:0}
+.ring .opt:focus-visible,.ring .opt.on{outline:3px solid var(--cobalt);outline-offset:3px}
+
+/* ---------- Numbers and text ---------- */
+.score{font-size:32px;font-weight:600;white-space:nowrap}
+.score .slot{display:inline-block;width:.68em;text-align:center}
+.odo{display:inline-flex;height:1.2em;line-height:1.2em;overflow:hidden}
+.odo .strip{display:flex;flex-direction:column;height:12em;width:.68em;text-align:center;transition:transform .7s var(--out)}
+.headline{width:min(252px,100%);font-size:25px;font-weight:700;line-height:1.18}
+.balance{text-wrap:balance}
+.word{font-size:32px;font-weight:700;letter-spacing:.06em;min-height:48px}
+.nums{display:grid;gap:8px;font-size:38px;font-weight:600;line-height:1.15}
+.nums div{display:flex;justify-content:center}
+.nums span{min-width:.7em;text-align:center} .nums .c{min-width:.3em}
+.nums .same{color:#717B94;font-weight:400} .nums .diff{background:#FFE08A;border-radius:8px}
+.mini{width:232px;border:5px solid var(--ink);border-radius:20px;background:#fff;padding:10px;text-align:left}
+.mini table{border-collapse:collapse;font-size:10px;width:100%;table-layout:fixed}
+.mini td,.mini th{border:1px solid var(--line);padding:3px;overflow-wrap:anywhere;text-align:left}
+.mini dl{margin:0;font-size:15px} .mini dl+dl{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.mini dt{font-weight:600} .mini dd{margin:0;color:var(--mute)}
+.states{display:grid;gap:10px;width:200px}
+.states span{padding:10px;border-radius:12px;font-weight:600;border:2px solid transparent}
+.states.low span:nth-child(1){background:#DDE6FF;color:#A9BCEB} .states.low span:nth-child(2){background:#F0F1F4;color:#D0D4DD} .states.low span:nth-child(3){background:#FFE9E6;color:#F3AFA8}
+.states.high span:nth-child(1){background:var(--cobalt);color:#fff} .states.high span:nth-child(2){background:#E3E6EE;color:#48506A;border:2px dashed #8E98B3} .states.high span:nth-child(3){background:var(--bad-bg);color:#8E1B14;border-color:var(--bad)}
+
+/* ---------- Instructions and loading ---------- */
+.screen{width:min(260px,100%);border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;display:grid;gap:10px;justify-items:center}
+.screen .instr{font-weight:600;min-height:24px}
+.pic{width:100%;height:78px;border-radius:12px;display:grid;place-items:center;background:var(--mist)}
+.wait{background:#E1E5EE;border-radius:8px;color:transparent} .pic.wait .art{visibility:hidden}
+.slot-card{width:100%;display:grid;justify-items:center}
+.card96{height:96px;width:min(240px,100%);border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px;text-align:left}
+.card96 .art{width:52px;height:52px;flex:none}
+.card96.bones{background:#E9ECF3} .card96.bones>*{visibility:hidden}
+.card96.arrive{animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0}}
+.actions{padding:12px 16px 16px} .stuck{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:12px}
+.actions .btn{width:100%}
+.acc{width:min(270px,100%);border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left}
+.acc>button{width:100%;min-height:48px;background:none;border:0;text-align:left;padding:0 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.acc>button .ico{width:20px;height:20px}
+.acc .body>div{overflow:hidden} .acc .body p{padding:0 14px 14px}
+.acc:not(.glide):not(.open) .body{display:none}
+.glide .body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s var(--out),visibility .32s}
+.glide.open .body{grid-template-rows:1fr;visibility:visible}
+.glide>button .ico{transition:rotate .32s var(--out)} .acc.open>button .ico{rotate:180deg}
+.badge{width:220px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.badge b{display:block;background:var(--ink);color:#fff;padding:5px;font-size:14px;font-weight:500}
+.badge strong{display:block;padding:12px 8px;font-size:22px;min-height:57px;overflow-wrap:anywhere;line-height:1.5}
+
+/* ---------- Feedback and rewards ---------- */
+.tick{width:84px;height:84px;color:var(--good)} .tick circle{fill:var(--good-bg);stroke:none}
+.tick path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48}
+.tick.done path{stroke-dashoffset:0} .draw.done path{transition:stroke-dashoffset .45s var(--out)}
+.medal{width:84px;height:84px;opacity:.28;filter:grayscale(1)} .medal.got{opacity:1;filter:none}
+.pop.got{animation:pop .5s var(--out)}
+@keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.tray{display:flex;gap:4px;min-height:48px;padding:6px 12px;border-radius:14px;background:#E7D3BD} .tray .art{width:36px;height:36px}
+.toasts{position:relative;width:min(240px,100%);height:122px}
+.toast{position:absolute;inset:auto 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;font-size:15px}
+.stack .toast{transition:transform .35s var(--out),opacity .35s;transform:translateY(calc(var(--n)*-12px)) scale(calc(1 - var(--n)*.06));opacity:calc(1 - var(--n)*.22);z-index:calc(5 - var(--n))}
+.stack .toast:not(:last-child){color:transparent}
+.stack .toast.new{transform:translateY(40px);opacity:0}
+.heart{width:84px;height:84px;border:0;background:none;padding:8px} .heart svg{width:100%;height:100%;overflow:visible}
+.heart .line{fill:none;stroke:#B3261E;stroke-width:1.8} .heart .full{fill:#E5483B;clip-path:inset(100% 0 0)}
+.heart[aria-pressed=true] .full{clip-path:inset(0)}
+.liquid .full{transition:clip-path .5s var(--out)} .liquid[aria-pressed=true] svg{animation:pop .55s var(--out)}
+.rows{width:min(270px,100%);display:grid;text-align:left;min-height:156px;align-content:start}
+.rows .r{display:grid;grid-template-rows:1fr} .rows .r>div{overflow:hidden;min-height:0}
+.rows .in{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 4px 0 14px;margin-bottom:6px;height:46px}
+.rows .in button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--bad)}
+.rows.soft .r{transition:grid-template-rows .3s var(--out),opacity .2s} .rows .r.gone{grid-template-rows:0fr;opacity:0}
+canvas{display:block;max-width:100%}
+
+/* ---------- Moving pieces ---------- */
+.track{width:100%;container-type:inline-size;border-bottom:5px solid #8A7159;height:66px;position:relative}
+.cart{position:absolute;left:0;bottom:-3px;width:72px;transition:transform .8s linear} .cart svg{display:block;width:72px}
+.cart.out{transition-timing-function:var(--out)} .cart.there{transform:translateX(calc(100cqw - 72px))}
+.area{position:relative;width:100%;height:150px;border:1px dashed #AEB7CD;border-radius:16px}
+.piece{position:absolute;left:calc(50% - 34px);top:42px;width:68px;height:64px;border:0;background:none;padding:0;touch-action:none;cursor:grab}
+.piece svg{width:100%;height:100%;display:block}
+.lift svg{transition:transform .2s var(--out),filter .2s} .lift.held svg{transform:scale(1.16) rotate(-4deg);filter:drop-shadow(0 14px 10px #0e1a4055)}
+.cutgem{width:150px;height:132px;overflow:visible} .cutgem .cuts{opacity:0} .cutgem.open .cuts{opacity:1}
+.explode g.p{transition:transform .5s var(--out)} .explode.open g.p{transform:translate(var(--dx),var(--dy))}
+.tiles{display:grid;grid-template-columns:repeat(3,52px);gap:8px;height:112px;align-content:start} .tiles span{width:52px;height:52px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center} .tiles .art{width:34px;height:34px}
+.steps{list-style:none;margin:0;padding:0;width:230px;display:grid;gap:7px;min-height:128px;text-align:left} .steps li{background:var(--mist);border-radius:10px;padding:7px 13px}
+.slide{position:relative;width:min(250px,100%);padding-top:50px} .slide input{width:100%;height:44px;margin:0;accent-color:var(--cobalt)}
+.bubble{position:absolute;top:4px;left:50%;margin-left:-24px;width:48px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;transform-origin:50% 130%}
+.tilt .bubble{transition:transform .22s var(--out)}
+.crew{position:relative;width:min(260px,100%);height:104px;overflow:clip} .crew span{position:absolute;left:calc(50% - 39px);top:4px;width:78px;height:96px;font-size:15px;font-weight:500} .crew .art{width:70px;height:70px;margin:auto}
+.flatrow span{border-radius:14px;border:2px solid transparent} .flatrow .now{border-color:var(--cobalt)}
+.depth span{transition:transform .4s var(--out),opacity .4s}
+
+/* ---------- Menus and lists ---------- */
+.corner{position:relative;width:min(270px,100%);height:172px;border:1px solid var(--line);border-radius:16px;background:var(--mist)}
+.corner .iconbtn{position:absolute} .corner.br .iconbtn{right:12px;bottom:12px} .corner.tl .iconbtn{left:12px;top:12px}
+.tip{position:absolute;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;text-align:left;font-size:15px}
+.br .tip{right:12px;bottom:70px;width:210px} .tl .tip{left:12px;top:68px;background:#fff;color:var(--ink);border:1px solid var(--line);padding:4px;width:170px;box-shadow:0 10px 24px #0e1a4026}
+.tip button{display:block;width:100%;min-height:44px;border:0;background:none;text-align:left;padding:0 12px;border-radius:10px} .tip button:hover{background:var(--mist)}
+.tip.centre{animation:grow .28s ease} .tip.from{animation:grow .28s var(--out)} .br .from{transform-origin:calc(100% - 24px) calc(100% + 20px)} .tl .from{transform-origin:24px -20px}
+@keyframes grow{from{transform:scale(.4);opacity:0}}
+.phone>.btn{position:absolute;left:50%;top:26px;translate:-50% 0}
+.sheet{position:absolute;inset:auto 0 -24px;background:#fff;border-radius:18px 18px 0 0;padding:14px 16px 38px;display:grid;gap:8px;visibility:hidden;transform:translateY(100%)}
+.sheet.open{visibility:visible;transform:none} .spring{transition:transform .45s var(--out),visibility .45s} .spring.open{transition:transform .5s cubic-bezier(.2,1.35,.4,1)}
+.tabs{position:relative;display:flex;background:#E4E8F3;border-radius:24px;padding:4px} .tabs button{position:relative;min-height:44px;padding:0 16px;border:0;border-radius:20px;background:none;font-weight:500}
+.tabs i{position:absolute;left:0;top:4px;bottom:4px;width:10px;border-radius:20px;background:#fff;box-shadow:0 1px 4px #0e1a4033} .tabs.under{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:0}
+.tabs.under i{top:auto;bottom:-1px;height:3px;background:var(--cobalt);box-shadow:none} .tabs.move i{transition:transform .32s var(--out),width .32s var(--out)}
+.strip-x{display:flex;gap:8px;overflow-x:auto;width:min(270px,100%);padding:6px 0 12px} .strip-x span{flex:none;padding:10px 16px;border-radius:20px;background:#DDE5FF;font-weight:500}
+.mask{mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}
+.mask.mid{mask-image:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent)}
+.mask.end{mask-image:linear-gradient(90deg,transparent,#000 64px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 64px)}
+.bar{position:sticky;top:0;background:var(--ink);color:#fff;padding:18px 16px;font-size:22px;font-weight:600;line-height:1.2;z-index:1} .bar.shrinks{transition:padding .25s var(--out),font-size .25s var(--out)} .bar.small{padding:8px 16px;font-size:16px}
+.swipe{position:relative;width:min(270px,100%);height:56px;border-radius:14px;overflow:hidden;background:var(--bad)} .swipe .del{position:absolute;right:0;top:0;bottom:0;width:92px;border:0;background:none;color:#fff;font-weight:600}
+.swipe .front{position:absolute;inset:0;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .28s var(--out)}
+.swipe .front.drag{transition:none} .swipe .front button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center} .swipe.plainrow{background:none} .swipe.plainrow .front{padding-right:0} .swipe.plainrow .front .del{position:static;width:92px;height:54px;background:var(--bad);border-radius:0 13px 13px 0}
+.fan{position:relative;width:min(260px,100%);height:76px} .fan span{position:absolute;left:calc(50% - 34px);top:4px;transform:translateX(calc((var(--i) - 1.5)*20px))} .fan .art{width:68px;height:68px}
+.fan.open span{transform:translateX(calc((var(--i) - 1.5)*62px))} .fan.moves span{transition:transform .4s var(--out);transition-delay:calc(var(--i)*25ms)}
+.links{display:grid;gap:6px;width:min(250px,100%)} .links button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;text-align:left;padding:0 14px}
+.recent{width:min(250px,100%);text-align:left;font-size:15px;min-height:24px} .recent b{font-weight:600}
+.hits{list-style:none;margin:0;padding:0;width:min(250px,100%);text-align:left;min-height:84px} .hits li{padding:7px 13px;border-radius:10px;background:var(--mist);margin-bottom:5px}
+.grow{display:flex;align-items:center;width:48px;height:48px;border:1px solid #8E98B3;border-radius:24px;background:#fff;overflow:hidden} .grow.open{width:240px} .grow.moves{transition:width .32s var(--out)}
+.grow button{flex:none;width:46px;height:46px;border:0;background:none;display:grid;place-items:center} .grow input{flex:1;min-width:0;border:0;height:44px;background:none;outline:0;visibility:hidden} .grow.open input{visibility:visible} .grow:focus-within{border-color:var(--cobalt);box-shadow:0 0 0 2px var(--cobalt)}
+
+/* ---------- Forms ---------- */
+.rules{list-style:none;margin:4px 0 0;padding:0;font-size:15px;color:var(--mute)} .rules li::before{content:"○";display:inline-block;width:20px} .rules .ok{color:var(--good)} .rules .ok::before{content:"✓";font-weight:700}
+.float{position:relative;width:min(250px,100%);text-align:left} .float input{height:58px;padding:20px 13px 4px} .float label{position:absolute;left:14px;top:17px;color:var(--mute);pointer-events:none;transform-origin:0 0;transition:transform .18s ease-out}
+.float input:focus+label,.float input:not(:placeholder-shown)+label{transform:translateY(-11px) scale(.8);color:var(--cobalt)}
+.otp{display:flex;gap:8px} .otp input{width:50px;height:56px;text-align:center;font-size:24px;font-weight:600;border:1px solid #8E98B3;border-radius:12px;background:#fff;padding:0}
+.combo{position:relative} .combo ul{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff} .combo li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:15px} .combo li[aria-selected=true],.combo li:hover{background:var(--mist)}
+
+/* ---------- Surfaces and show effects ---------- */
+.nest{padding:12px;border-radius:28px;background:#C9D6FF} .nest div{width:170px;height:92px;background:var(--cobalt);border-radius:28px;display:grid;place-items:center;color:#fff;font-weight:600} .nest.good div{border-radius:16px}
+.tint{display:grid;grid-template-columns:1fr 1fr;width:220px;border-radius:16px;overflow:hidden} .tint>div{padding:22px 14px;background:#F6B73C} .tint>div+div{background:var(--ink)} .tint span{display:block;height:58px;border:2px solid #C9CDD6;border-radius:12px;background:#ffffff22} .tint.good span:nth-child(1){border-color:#00000026} .tint>div+div span{background:#ffffff14} .tint.good>div+div span{border-color:#ffffff33}
+.lay{width:170px;padding:30px 16px;border-radius:18px;background:#fff;font-weight:600;box-shadow:0 8px 0 2px #0000002e} .lay.good{box-shadow:0 1px 2px #0e1a4024,0 4px 8px #0e1a401a,0 16px 32px #0e1a401f}
+.glow{width:200px;padding:3px;border-radius:20px;background:#D3DAEA} .glow div{background:#fff;border-radius:17px;padding:24px 14px;font-weight:600;display:grid;justify-items:center;gap:6px} .glow.lit{background:radial-gradient(circle 90px at var(--x,50%) var(--y,0%),var(--cobalt),#D3DAEA)}
+.room{position:relative;width:min(260px,100%);height:120px;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:#FFF3D6;font-weight:600} .room .night{position:absolute;inset:0;display:grid;place-items:center;background:#0B1433;color:#FFE38A;clip-path:circle(0 at 50% 100%)} .room.dark .night{clip-path:circle(150% at 50% 100%)} .room.wipe .night{transition:clip-path .65s var(--out)}
+.cmp{position:relative;width:min(240px,100%);height:130px;border-radius:16px;overflow:hidden;background:#3B2A20} .cmp .lay1,.cmp .lay2{position:absolute;inset:0;display:grid;place-items:center} .cmp .art{width:96px;height:96px} .cmp .lay2{background:#1D2B5C;clip-path:inset(0 0 0 var(--x,50%))} .cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize} .cmp i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff;pointer-events:none} .cmp i::after{content:"";position:absolute;left:-14px;top:49px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006} .cmp input:focus-visible~i::after{outline:3px solid var(--gold);outline-offset:2px}
+.sign{width:230px;padding:26px 10px;border-radius:18px;background:#0F6F8B;color:#fff;font-size:30px;font-weight:700;letter-spacing:.06em}
+.mag{font-size:38px;font-weight:800;letter-spacing:.02em;white-space:nowrap} .mag b,.fall b{display:inline-block;font-weight:800}
+.fall{font-size:38px;font-weight:800;height:92px;display:flex;align-items:flex-end;white-space:pre}
+.cave{position:relative;width:min(260px,100%);height:124px;border-radius:16px;background:#1A120C;color:#6F5A48;display:grid;place-items:center;overflow:hidden} .cave .found{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;background:#6B4A2E;color:#fff;font-weight:600;visibility:hidden} .cave.all .found{visibility:visible;mask:none;-webkit-mask:none} .cave.torch{touch-action:none;cursor:none} .cave.torch .found{visibility:visible} .cave.torch:not(.all) .found{mask-image:radial-gradient(circle 54px at var(--x,24%) var(--y,40%),#000 55%,transparent);-webkit-mask-image:radial-gradient(circle 54px at var(--x,24%) var(--y,40%),#000 55%,transparent)} .cave .art{width:40px;height:40px}
+.flaps{display:flex;gap:3px;perspective:400px;width:min(277px,100%)} .flaps b{flex:1;min-width:0;height:40px;border-radius:5px;background:linear-gradient(#1B254B 49%,#0A1130 50%,#141E45 52%);color:#FFE38A;display:grid;place-items:center;font-size:21px;font-weight:600}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width:940px){
+  .panel{margin:8px;padding:24px 16px 36px;border-radius:22px}
+  .top{grid-template-columns:1fr}
+  .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .side{position:static;max-height:none;margin-inline:-16px;overflow:hidden}
+  .side nav{display:flex;overflow-x:auto;gap:6px;padding:2px 56px 8px 16px;mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+  .side a{flex:none;background:#fff;border:1px solid var(--line);padding:10px 14px}
+}
+@media (max-width:620px){
+  .pair{grid-template-columns:1fr}
+  .side-panel+.side-panel{border-left:0;border-top:1px solid var(--line)}
+  .item-head{flex-wrap:wrap}
+  .fit{flex-direction:column;gap:6px}
+  .code pre{padding:62px 16px 18px}
+  .tools select{flex:1 1 140px;min-width:0}
+}
+@media (max-width:360px){.fan.open span{transform:translateX(calc((var(--i) - 1.5)*52px))} .stage{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){
+
+  .stage *,.stage *::before,.stage *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Skip to the details</a>
+<div class="panel">
+  <header class="top">
+    <div>
+      <h1>Design Details Library</h1>
+      <p>Small details that make a screen feel finished. Try the before and the after, then see where each one fits in our kids' games.</p>
+    </div>
+    <nav class="games" aria-label="Games used as examples">
+      <a href="https://chiku-and-bobo-s-gem-hunt.vercel.app">Gem Hunt</a>
+      <a href="https://pikoo-s-locked-up-snacks.vercel.app">Locked-Up Snacks</a>
+      <a href="https://github.com/chiragjain12345/-L1M2S1">First Morning</a>
+      <a href="https://module-2-segment-3.vercel.app">Store Cupboard</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="side"><nav id="nav" aria-label="Groups"></nav></aside>
+    <main>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search, for example “button”" aria-label="Search details">
+        <select id="game" aria-label="Game"><option value="">All games</option><option value="gem">Gem Hunt</option><option value="pikoo">Locked-Up Snacks</option><option value="morning">First Morning</option><option value="store">Store Cupboard</option></select>
+        <select id="verdict" aria-label="Fit for kids' games"><option value="">Any fit</option><option value="yes">Use it</option><option value="maybe">Sometimes</option><option value="no">Skip</option></select>
+      </div>
+      <p class="count" id="count" role="status"></p>
+      <p class="calm-note" id="calm" hidden>Your device asks for less motion, so the After side skips most animations.</p>
+      <div id="list" tabindex="-1"></div>
+      <div class="empty" id="empty" hidden><p>No details match this search.</p><button type="button" class="btn" id="clear">Show all details</button></div>
+    </main>
+  </div>
+</div>
+<script>
+/* ===== 1. Helpers used by every demo ===== */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');   // true when the device asks for less motion
+const OUT = 'cubic-bezier(.16,1,.3,1)';                        // the "strong ease-out" curve
+const one = (el, s) => el.querySelector(s);
+const all = (el, s) => [...el.querySelectorAll(s)];
+const on = (el, s, ev, fn) => all(el, s).forEach(x => x.addEventListener(ev, e => fn(e, x)));
+const say = (el, text, kind = '') => { const p = one(el, '.say'); p.textContent = text; p.className = 'say ' + kind; };
+const SAY = (t = '') => `<p class="say" role="status">${t}</p>`;
+const btn = (t, c = '') => `<button type="button" class="btn ${c}">${t}</button>`;
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+let uid = 0;
+function tween(ms, step, done) {                               // runs step(0 → 1) for ms milliseconds
+  let raf; const start = performance.now();
+  const f = now => { const p = clamp((now - start) / ms, 0, 1); step(p); p < 1 ? raf = requestAnimationFrame(f) : done && done(); };
+  raf = requestAnimationFrame(f);
+  return () => cancelAnimationFrame(raf);
+}
+
+/* ===== 2. Small drawings and icons (all inline SVG, nothing to download) ===== */
+const GEMS = { green: ['#2FB37C', '#8CE6BE', '#1C7F57'], blue: ['#3B82D6', '#A5CFFF', '#22549A'], red: ['#E5483B', '#FFA79F', '#A32920'], gold: ['#F6B73C', '#FFE7AD', '#B97A10'] };
+const GEM_PATHS = ['M7.5 4h9L21 9.5 12 21 3 9.5z', 'M7.5 4 3 9.5h5.2L12 4zM12 4l3.8 5.5H21L16.5 4z', 'M8.2 9.5h7.6L12 21z'];
+const gem = (c = 'green') => `<svg class="art" viewBox="0 0 24 24" aria-hidden="true">${GEM_PATHS.map((d, i) => `<path d="${d}" fill="${GEMS[c][i]}"/>`).join('')}</svg>`;
+const SHELL = 'M20 37c-9 0-13-3-14-7C2 25 2 17 6 13c1-5 6-7 9-5 2-4 8-4 10 0 3-2 8 0 9 5 4 4 4 12 0 17-1 4-5 7-14 7z';
+const shell = d => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SHELL}" fill="#FFB98A" stroke="#C2561A" stroke-width="1.5"/><path d="M20 35V12M14 34 10 15M26 34l4-19" stroke="#E98F58" stroke-width="1.3" fill="none"/><text x="20" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#4A1F05">${d}</text></svg>`;
+const rock = '<svg class="art" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 3 11l4-6 7-1 6 5 1 7-5 4H8z" fill="#8D8378"/><path d="m7 5 3 6-7 0zM14 4l-4 7 6 3 4-5z" fill="#A89D91"/></svg>';
+const cart = '<svg viewBox="0 0 72 54" aria-hidden="true"><path d="M12 16 20 6l7 8 8-10 8 10 8-7 7 9z" fill="#2FB37C"/><path d="M5 16h62l-8 26H13z" fill="#9A5A26"/><path d="M5 16h62l-2 6H7z" fill="#C98645"/><circle cx="22" cy="45" r="8" fill="#3B2414"/><circle cx="50" cy="45" r="8" fill="#3B2414"/><circle cx="22" cy="45" r="3" fill="#C9B29D"/><circle cx="50" cy="45" r="3" fill="#C9B29D"/></svg>';
+const star = c => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFE9B8"/><path d="m12 4.6 2.3 4.7 5.2.8-3.8 3.6.9 5.2L12 16.5l-4.6 2.4.9-5.2-3.8-3.6 5.2-.8z" fill="#E59A12"/></svg>`;
+const FACES = { Chiku: ['#C2723A', '<path d="M9 14 7 3l10 7zM41 14l2-11-10 7z" fill="#A65A26"/>'], Bobo: ['#D9DCE6', '<rect x="13" y="-2" width="8" height="20" rx="4" fill="#C3C8D6"/><rect x="29" y="-2" width="8" height="20" rx="4" fill="#C3C8D6"/>'], Golu: ['#8E9BB8', '<circle cx="9" cy="15" r="7" fill="#76839F"/><circle cx="41" cy="15" r="7" fill="#76839F"/>'], Mitthu: ['#58B368', '<path d="M20 9c0-8 10-8 10 0z" fill="#3C8F4C"/>'], Tinku: ['#F0B35A', '<circle cx="12" cy="11" r="6" fill="#D6943A"/><circle cx="38" cy="11" r="6" fill="#D6943A"/>'] };
+const face = n => `<svg class="art" viewBox="0 -3 50 53" aria-hidden="true">${FACES[n][1]}<circle cx="25" cy="29" r="19" fill="${FACES[n][0]}" stroke="#fff" stroke-width="2"/><circle cx="18" cy="26" r="2.6" fill="#1b1b1b"/><circle cx="32" cy="26" r="2.6" fill="#1b1b1b"/><path d="M19 35q6 5 12 0" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const sign = '<svg class="art" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20.5H2z" fill="#F6B73C" stroke="#1b1b1b" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v5.5M12 17.300v.1" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const hammer = '<svg class="art" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 19.5 9.5-9.5 2 2L6 21.500z" fill="#B9793F"/><path d="m10 5 4-2.5 7.5 7.5-2.5 2.5-2-1-2 2-5-5 2-2z" fill="#56607A"/></svg>';
+const icons = {
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6"/>', hint: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>', menu: '<path d="M5 7h14M5 12h14M5 17h14"/>', bin: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', down: '<path d="m6 9 6 6 6-6"/>', more: '<path d="M6 12h.1M12 12h.1M18 12h.1" stroke-width="3.5"/>'
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
+
+/* ===== 3. The list of details =====
+   add(name, what it does, verdict, note, code, view, wire)
+   view(after) returns the HTML for one side. wire(el, after) makes it work, and may return a play() function for "Play both". */
+const GAMES = { gem: 'Gem Hunt', pikoo: 'Locked-Up Snacks', morning: 'First Morning', store: 'Store Cupboard' };
+const GROUPS = [], ITEMS = [];
+const group = (id, name) => GROUPS.push({ id, name });
+const add = (name, what, verdict, games, note, code, view, wire) =>
+  ITEMS.push({ name, what, verdict, games: games.split(' ').filter(Boolean), note, code, view, wire, group: GROUPS.at(-1).id, id: name.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-') });
+function sample(draw, w, h, gap) {                             // reads a drawing and returns one colored dot every `gap` pixels
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); draw(g);
+  const px = g.getImageData(0, 0, w, h).data, out = [];
+  for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) { const i = (y * w + x) * 4; if (px[i + 3] > 128) out.push({ x, y, c: `rgb(${px[i]},${px[i + 1]},${px[i + 2]})` }); }
+  return out;
+}
+
+/* ---------- Buttons and taps ---------- */
+group('taps', 'Buttons and taps');
+
+add('Tactile buttons', 'The button sinks when pressed, so a tap feels real.', 'yes', 'gem pikoo morning store',
+  'Every main tap: the number keys on the gem-cutting board, Enter on the shell lock, and Next.',
+  `.button {
+  box-shadow: 0 6px 0 #223C92;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.button:active {
+  transform: translateY(5px);      /* moves down */
+  box-shadow: 0 1px 0 #223C92;     /* the edge under it gets thinner */
+}`,
+  a => btn('Cut the gem', a ? 'tactile' : '') + SAY('Press it'),
+  el => { let n = 0; on(el, '.btn', 'click', () => say(el, `Tapped ${++n} ${n === 1 ? 'time' : 'times'}`)); });
+
+add('Optical centering', 'Center an icon by its visual weight, not by its box.', 'yes', 'gem pikoo morning store',
+  'Play buttons on the cover screens, and the round Back and Pause buttons.',
+  `/* A triangle is heavier on its left side, so move it right a little */
+.play svg { transform: translateX(8%); }`,
+  a => `<div class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M${a ? 8.3 : 6.5} 5v14l11-7z"/></svg></div>` + SAY(a ? 'Moved right: looks centered' : 'Box is centered: looks pulled left'));
+
+add('One primary button', 'Make the next step the only strong button.', 'yes', 'gem pikoo morning store',
+  'Cover screens and the end of a round, where Next should win over Replay and Home.',
+  `<button class="primary">Play</button>
+<button class="text-only">Settings</button>
+<button class="text-only">Help</button>`,
+  a => `<div class="row">${btn('Play')}${btn('Settings', a ? 'plain' : '')}${btn('Help', a ? 'plain' : '')}</div>` + SAY(),
+  el => on(el, '.btn', 'click', (e, b) => say(el, `${b.textContent} pressed`)));
+
+add('Descriptive button text', 'Name the result of the tap instead of OK and Cancel.', 'yes', 'gem morning store',
+  'Leaving a chamber or restarting a lesson. Early readers should not have to work out what OK means.',
+  `<p>Leave the mine?</p>
+<button>Leave the mine</button>
+<button>Keep digging</button>`,
+  a => `<div class="box"><p style="font-weight:600;margin-bottom:12px">Leave the mine?</p><div class="row">${btn(a ? 'Leave the mine' : 'OK', 'small')}${btn(a ? 'Keep digging' : 'Cancel', 'small quiet')}</div></div>` + SAY(),
+  el => on(el, '.btn', 'click', (e, b) => say(el, b.matches('.quiet') ? 'You stay in the mine' : 'You left the mine')));
+
+add('Icons need labels', 'Put a word under each icon so nobody has to guess.', 'yes', 'gem pikoo morning store',
+  'Home, Listen and Hint buttons. First-time players do not know our symbols yet.',
+  `<button>
+  <svg aria-hidden="true">…</svg>
+  <span>Listen</span>
+</button>`,
+  a => `<div class="labelled">${[['home', 'Home'], ['sound', 'Listen'], ['hint', 'Hint']].map(([i, t]) => `<button type="button" data-t="${t}" ${a ? '' : `aria-label="${t}"`}>${ico(i)}${a ? `<span>${t}</span>` : ''}</button>`).join('')}</div>` + SAY(),
+  el => on(el, 'button', 'click', (e, b) => say(el, `${b.dataset.t} pressed`)));
+
+add('Hold to confirm', 'A big, permanent action needs a one-second hold.', 'maybe', 'morning store',
+  'Only for resetting saved progress. Do not use it for normal play, because small children tap quickly.',
+  `button.onpointerdown = () => {
+  button.classList.add('holding');          // the fill grows for 1 second
+  timer = setTimeout(resetProgress, 1000);
+};
+button.onpointerup = button.onpointerleave = () => {
+  clearTimeout(timer);
+  button.classList.remove('holding');
+};`,
+  a => `<p class="lead" style="font-weight:600">Progress: 4 of 7 stages</p><button type="button" class="btn ${a ? 'hold' : ''}">${a ? '<i></i><span>Hold to reset</span>' : 'Reset'}</button><button type="button" class="btn plain small undo" hidden>Bring it back</button>` + SAY(),
+  (el, a) => {
+    const b = one(el, '.btn'), back = one(el, '.undo'), p = one(el, '.lead'); let t, by, finished = false;
+    const swap = () => { finished = false; b.hidden = true; back.hidden = false; back.focus({ preventScroll: true }); };
+    const reset = () => { stop(); p.textContent = 'Progress: 0 of 7 stages'; say(el, a ? 'Reset after a full hold' : 'Gone in one tap', a ? '' : 'bad'); if (a) finished = true; else swap(); };
+    const start = how => { if (t || finished) return; by = how; b.classList.add('holding'); say(el, 'Keep holding…'); t = setTimeout(reset, 1000); };
+    const stop = () => { clearTimeout(t); t = 0; b.classList.remove('holding'); };
+    // swap after the finger is lifted, otherwise the same touch also presses “Bring it back”
+    const cancel = () => { if (finished) setTimeout(() => finished && swap(), 60); else if (t) { stop(); say(el, 'Let go early: nothing changed'); } };
+    back.onclick = () => { b.hidden = false; back.hidden = true; p.textContent = 'Progress: 4 of 7 stages'; say(el, ''); };
+    if (!a) { b.onclick = reset; return; }
+    b.onpointerdown = e => { if (e.button === 0) start('pointer'); };
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => by === 'pointer' && cancel()));
+    b.onblur = cancel;
+    b.oncontextmenu = e => e.preventDefault();
+    b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); if (!e.repeat) start('key'); } };
+    b.onkeyup = cancel;
+  });
+
+add('Magnetic button', 'The button leans toward a mouse that comes near.', 'no', '',
+  'It does nothing on a touch screen, and a button children tap should stay still.',
+  `area.onpointermove = e => {
+  const r = area.getBoundingClientRect();
+  const x = e.clientX - r.left - r.width / 2;
+  const y = e.clientY - r.top - r.height / 2;
+  button.style.transform = \`translate(\${x * .2}px, \${y * .25}px)\`;
+};
+area.onpointerleave = () => button.style.transform = '';`,
+  () => `<div class="pull">${btn('Enter the mine')}</div>` + SAY('Move a mouse around the button'),
+  (el, a) => {
+    on(el, '.btn', 'click', () => say(el, 'Entered'));
+    if (!a) return;
+    const area = one(el, '.pull'), b = one(el, '.btn');
+    area.onpointermove = e => { if (calm.matches || e.pointerType === 'touch') return; const r = area.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .2}px,${(e.clientY - r.top - r.height / 2) * .25}px)`; };
+    area.onpointerleave = () => { b.style.transform = ''; };
+  });
+
+add('Button to progress', 'The button itself shows how much is loaded.', 'yes', 'gem pikoo',
+  'Loading the next chamber or the pictures of the café on a slow network.',
+  `button.disabled = true;
+onProgress(percent => {                    // use the real loaded amount
+  fill.style.transform = \`scaleX(\${percent / 100})\`;
+  label.textContent = percent + '%';
+});`,
+  a => `<button type="button" class="btn prog"><i></i><span>Load chamber 2</span></button>` + SAY('Loading is simulated here'),
+  (el, a) => {
+    const b = one(el, '.btn'), fill = one(el, 'i'), t = one(el, 'span'); let busy = false;
+    const play = () => {
+      if (busy) return; busy = true; b.disabled = true; b.classList.toggle('busy', a); t.textContent = a ? '0%' : 'Please wait…'; say(el, '');
+      tween(1800, p => { if (a) { fill.style.transform = `scaleX(${p})`; t.textContent = Math.round(p * 100) + '%'; } }, () => { busy = false; b.disabled = false; b.classList.remove('busy'); fill.style.transform = ''; t.textContent = 'Load chamber 2'; say(el, 'Chamber 2 is ready', 'good'); });
+    };
+    b.onclick = play; return play;
+  });
+
+add('Toggle squash', 'The knob stretches a little as it slides.', 'yes', 'gem pikoo morning store',
+  'Sound and captions switches. It is small, cheap and makes the change easy to notice.',
+  `.knob { width: 36px; transition: left .28s ease-out, width .16s ease-out; }
+.switch:active .knob { width: 48px; }          /* stretch while pressed */
+.switch[aria-checked="true"] .knob { left: 38px; }`,
+  a => `<button type="button" class="sw ${a ? 'squash' : ''}" role="switch" aria-checked="false" aria-label="Sound"><i></i></button>` + SAY('Sound is off'),
+  (el, a) => {
+    const b = one(el, '.sw'), flip = () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); say(el, `Sound is ${v ? 'on' : 'off'}`); };
+    b.onclick = flip;
+    return () => { if (!a) return flip(); b.classList.add('pressed'); setTimeout(() => { b.classList.remove('pressed'); flip(); }, 150); };
+  });
+
+add('Visible keyboard focus', 'Show clearly which control the keyboard is on.', 'yes', 'morning store',
+  'All screens. Some learners use a keyboard instead of a mouse or touch.',
+  `button:focus-visible {
+  outline: 3px solid #3557C5;
+  outline-offset: 3px;
+}`,
+  a => `<div class="row ${a ? 'ring' : 'nofocus'}">${['5/2', '4/3', '7/4'].map(t => `<button type="button" class="opt">${t}</button>`).join('')}</div>${btn('Move focus', 'quiet small')}` + SAY('Or use the Tab key'),
+  el => {
+    let i = -1; const o = all(el, '.opt');
+    o.forEach(x => x.onfocus = () => o.forEach(y => y.classList.remove('on')));
+    const play = () => { i = (i + 1) % 3; o.forEach((x, n) => x.classList.toggle('on', n === i)); say(el, `Focus is on ${o[i].textContent}`); };
+    one(el, '.quiet').onclick = play; return play;
+  });
+
+/* ---------- Numbers and text ---------- */
+group('text', 'Numbers and text');
+
+add('Tabular numbers', 'Every digit takes the same width, so a changing number does not shake.', 'yes', 'gem',
+  'The gem counter on the sack, timers and any score that counts up.',
+  `.score { font-variant-numeric: tabular-nums; }
+
+/* If the font has no equal-width digits, give each digit a fixed box */
+.score .digit { display: inline-block; width: .68em; text-align: center; }`,
+  a => `<div class="score"><span class="n"></span> gems</div>${btn('Count up', 'quiet small')}` + SAY(a ? 'The word “gems” stays still' : 'Watch the word “gems” move'),
+  (el, a) => {
+    const n = one(el, '.n'); let stop = () => {};
+    const show = v => { a ? n.innerHTML = [...String(v)].map(d => `<span class="slot">${d}</span>`).join('') : n.textContent = v; };
+    show(1111);
+    const play = () => { stop(); let last = -1; stop = tween(2200, p => { const k = Math.floor(p * 22); if (k !== last) { last = k; show(1111 + k * 47); } }, () => show(1111)); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Number odometer', 'Digits roll to the new value like a meter.', 'yes', 'gem',
+  'Totals after a correct answer, like gems tipped into the cart. Do not use it on the question number.',
+  `/* Each digit is a tall strip: 0 1 2 3 4 5 6 7 8 9 */
+.strip { transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+
+strip.style.transform = \`translateY(\${-digit * 10}%)\`;`,
+  a => `<div class="big">${a ? '<span class="odo" aria-hidden="true"></span>' : '<span class="n"></span>'}</div>${btn('Add gems', 'quiet small')}` + SAY(),
+  (el, a) => {
+    const vals = [1258, 3047, 7430, 8521]; let i = 0;
+    const odo = one(el, '.odo');
+    if (a) odo.innerHTML = Array(4).fill(`<span class="strip">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span>`).join('');
+    const show = () => { const v = vals[i]; if (a) all(odo, '.strip').forEach((s, k) => s.style.transform = `translateY(${-String(v)[k] * 10}%)`); else one(el, '.n').textContent = v; };
+    show();
+    const play = () => { i = (i + 1) % 4; show(); say(el, `Total: ${vals[i]}`); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Balanced headlines', 'Lines of a heading get a similar length, with no lonely last word.', 'yes', 'gem pikoo morning store',
+  'Instructions and titles that run to two lines.',
+  `h1 { text-wrap: balance; }`,
+  a => `<p class="headline ${a ? 'balance' : ''}">Drag the shells into windows</p>`);
+
+add('Text decode', 'Letters scramble and then settle into the word.', 'maybe', 'gem pikoo',
+  'A chamber or level title only. Never on text the child must read, because it shows wrong letters first.',
+  `const letters = 'ABCDEFGHKLMNRSTUVXYZ';
+// progress goes from 0 to 1
+title.textContent = [...word].map((ch, i) =>
+  i < progress * word.length ? ch : letters[Math.random() * letters.length | 0]
+).join('');`,
+  () => `<div class="word">CHAMBER 3</div>${btn('Show title', 'quiet small')}`,
+  (el, a) => {
+    const w = one(el, '.word'), words = ['CHAMBER 3', 'CHAMBER 4']; let i = 0, stop = () => {};
+    const play = () => {
+      stop(); i ^= 1; const t = words[i], abc = 'ABCDEFGHKLMNRSTUVXYZ';
+      if (!a || calm.matches) { w.textContent = t; return; }
+      stop = tween(750, p => { w.textContent = [...t].map((c, k) => c === ' ' || k < p * t.length ? c : abc[Math.random() * abc.length | 0]).join(''); }, () => { w.textContent = t; });
+    };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Highlight differences only', 'Fade what is the same and mark what is different.', 'yes', 'pikoo',
+  'The hint for “Tap the bigger number”. Show it after a wrong try, because it gives away where to look.',
+  `digits.forEach((digit, i) => {
+  const same = a[i] === b[i];
+  digit.classList.add(same ? 'same' : 'different');
+});`,
+  () => `<div class="nums"></div>${btn('Next pair', 'quiet small')}` + SAY(),
+  (el, a) => {
+    const pairs = [[48210, 48120], [57282, 57822], [120728, 120782]], places = ['ones', 'tens', 'hundreds', 'thousands']; let i = -1;
+    const play = () => {
+      i = (i + 1) % 3; const [x, y] = pairs[i].map(n => n.toLocaleString('en-IN'));
+      const line = (s, o) => `<div>${[...s].map((c, k) => `<span class="${c === ',' ? 'c' : ''} ${a ? (c === o[k] ? 'same' : 'diff') : ''}">${c}</span>`).join('')}</div>`;
+      one(el, '.nums').innerHTML = line(x, y) + line(y, x);
+      const p = String(pairs[i][0]), q = String(pairs[i][1]), f = [...p].findIndex((c, k) => c !== q[k]);
+      say(el, a ? `They first differ in the ${places[p.length - 1 - f]} place` : 'Which digits are different?');
+    };
+    play(); one(el, '.btn').onclick = play; return play;
+  });
+
+add('Readable mobile tables', 'On a phone, turn table rows into small cards.', 'maybe', 'store',
+  'The “one thing, two names” word list on a phone. The maths games do not use tables.',
+  `@media (max-width: 600px) {
+  table, tbody, tr, td { display: block; }
+  thead { display: none; }
+  td::before { content: attr(data-label) ": "; }
+}`,
+  a => { const d = [['Spanner', 'Wrench', 'Workshop'], ['Torch', 'Flashlight', 'Shelf 2']]; return `<div class="mini">${a ? d.map(r => `<dl><dt>${r[0]}</dt><dd>Also called: ${r[1]}</dd><dd>Kept in: ${r[2]}</dd></dl>`).join('') : `<table><thead><tr><th>Name</th><th>Also called</th><th>Kept in</th><th>Found</th></tr></thead><tbody>${d.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}<td>Yes</td></tr>`).join('')}</tbody></table>`}</div>`; });
+
+add('Contrast every state', 'Selected, locked and wrong states must all be easy to read.', 'yes', 'gem pikoo morning store',
+  'Answer keys after a third wrong try, when the other keys turn grey, and red feedback text.',
+  `.selected { background: #3557C5; color: #fff; }
+.locked   { background: #E3E6EE; color: #48506A; border: 2px dashed; }
+.wrong    { background: #FDEAE8; color: #8E1B14; border: 2px solid; }
+/* text needs at least 4.5 : 1 contrast */`,
+  a => `<div class="states ${a ? 'high' : 'low'}"><span>Selected</span><span>Locked</span><span>Try again</span></div>`);
+
+/* ---------- Instructions and loading ---------- */
+group('load', 'Instructions and loading');
+
+add('Text before assets', 'Show the instruction at once and let the picture arrive later.', 'yes', 'gem pikoo morning store',
+  'Every instruction screen. On a slow phone the child can read while the art loads.',
+  `<h2>Count the pieces</h2>           <!-- in the HTML, so it shows first -->
+<img src="gem.webp" width="260" height="78" loading="lazy" alt="">`,
+  a => `<div class="screen"><p class="instr ${a ? '' : 'wait'}">Count the pieces</p><div class="pic wait">${gem()}</div></div>${btn('Load the screen', 'quiet small')}` + SAY('Picture still loading…'),
+  (el, a) => {
+    let t; const w = [one(el, '.pic'), ...(a ? [] : [one(el, '.instr')])];
+    const play = () => { clearTimeout(t); w.forEach(x => x.classList.add('wait')); say(el, 'Picture still loading…'); t = setTimeout(() => { w.forEach(x => x.classList.remove('wait')); say(el, 'Loaded', 'good'); }, 1800); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Skeleton handoff', 'The placeholder has the same size as the real card, so nothing jumps.', 'yes', 'morning store',
+  'Stage cards and pictures that load late. A jumping Next button causes wrong taps.',
+  `.card, .skeleton { height: 96px; }        /* same size, so nothing moves */
+.card { animation: fade .35s ease-out; }`,
+  a => `<div class="slot-card"></div>${btn('Load the card', 'small')}`,
+  (el, a) => {
+    const s = one(el, '.slot-card'), card = c => `<div class="card96 ${c}">${sign}<div><b>Stage 2</b><br>Photograph the signs</div></div>`; let t;
+    s.innerHTML = card('');
+    const play = () => { clearTimeout(t); s.innerHTML = a ? card('bones') : '<p>Loading…</p>'; t = setTimeout(() => { s.innerHTML = card(a ? 'arrive' : ''); }, 1300); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Sticky action bar', 'The main button stays in view while the text scrolls.', 'yes', 'morning store',
+  'Long notes and instructions, like reading the store note before finding the things.',
+  `.actions {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+}`,
+  a => `<div class="scroller" tabindex="0" role="region" aria-label="Store note"><p><b>Please bring:</b></p><p>One hammer from the top shelf.</p><p>Two rolls of tape from the drawer.</p><p>The torch next to the door.</p><p>Check each thing before you put it in the basket.</p><div class="actions ${a ? 'stuck' : ''}">${btn('Start looking', 'small')}</div></div>` + SAY(a ? 'Button is always there' : 'Scroll down to find the button'),
+  el => on(el, '.btn', 'click', () => say(el, 'Started', 'good')));
+
+add('Accordion glide', 'Extra help opens smoothly instead of jumping.', 'yes', 'gem',
+  'Optional explanations, like why 5/2 is the same as 2½. Keep the main instruction outside it.',
+  `.body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s ease-out; }
+.open .body { grid-template-rows: 1fr; }
+.body > div { overflow: hidden; }`,
+  a => { const id = 'acc' + ++uid; return `<div class="acc ${a ? 'glide' : ''}"><button type="button" aria-expanded="false" aria-controls="${id}">Why is 5/2 the same as 2½?${ico('down')}</button><div class="body" id="${id}"><div><p>Two halves make one whole gem. Five halves make 2 whole gems, and 1 half is left.</p></div></div></div>`; },
+  el => { const x = one(el, '.acc'), b = one(el, 'button'), play = () => b.setAttribute('aria-expanded', x.classList.toggle('open')); b.onclick = play; return play; });
+
+add('Format hints upfront', 'Show how to write the answer before the child starts.', 'maybe', '',
+  'For typed answers, like a time. Our games mostly use taps and drags, so it is rarely needed.',
+  `<label for="time">Train time (HH:MM)</label>
+<input id="time" aria-describedby="example">
+<small id="example">Example: 09:30</small>`,
+  a => { const id = 'f' + ++uid; return `<form class="field" novalidate><label for="${id}">Train time${a ? ' (HH:MM)' : ''}</label><input id="${id}" autocomplete="off" ${a ? `aria-describedby="${id}h"` : ''}>${a ? `<small id="${id}h">Example: 09:30</small>` : ''}<button class="btn small">Check</button></form>` + SAY(); },
+  (el, a) => { one(el, 'form').onsubmit = e => { e.preventDefault(); const ok = /^([01]\d|2[0-3]):[0-5]\d$/.test(one(el, 'input').value.trim()); say(el, ok ? 'Time saved' : a ? 'Write it like 09:30' : 'Wrong format', ok ? 'good' : 'bad'); }; });
+
+add('Total price upfront', 'Show the full cost before the person decides.', 'maybe', 'morning store',
+  'We sell nothing, but the idea works for effort: show the number of stages and the time before Start.',
+  `const total = roll + box + delivery;
+button.textContent = \`Buy for \${total} shells\`;`,
+  a => `<div class="box"><b>Kelp roll</b><p style="margin:4px 0 12px">${a ? '20 + box 5 + delivery 3' : '20 shells'}</p>${btn(a ? 'Buy for 28 shells' : 'Buy', 'small')}</div>` + SAY(),
+  (el, a) => { one(el, '.btn').onclick = () => say(el, a ? 'Paid 28 shells, as shown' : 'Surprise: box and delivery added. You pay 28', a ? 'good' : 'bad'); });
+
+add('Live preview', 'The result changes while you type or choose.', 'yes', 'morning',
+  'The staff badge: the child sees the name appear on it letter by letter.',
+  `input.oninput = () => {
+  badgeName.textContent = input.value || 'Your name';
+};`,
+  a => { const id = 'n' + ++uid; return `<div class="badge"><b>Staff badge</b><strong>Your name</strong></div><div class="field"><label for="${id}">Name</label><input id="${id}" maxlength="14" autocomplete="off"></div>${a ? '' : btn('Make badge', 'small quiet')}`; },
+  (el, a) => { const i = one(el, 'input'), s = one(el, 'strong'), show = () => { s.textContent = i.value.trim() || 'Your name'; }; a ? i.oninput = show : one(el, '.btn').onclick = show; });
+
+/* ---------- Feedback and rewards ---------- */
+group('feedback', 'Feedback and rewards');
+
+add('Checkmark draw', 'The tick is drawn, like a teacher marking the answer.', 'yes', 'gem pikoo morning store',
+  'A correct answer and a finished row on the Gem record card.',
+  `path { stroke-dasharray: 48; stroke-dashoffset: 48; }        /* hidden */
+.done path { stroke-dashoffset: 0; transition: stroke-dashoffset .45s ease-out; }`,
+  a => `<svg class="tick ${a ? 'draw' : ''}" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29"/><path d="M17.500 31 26.500 40 43 21.500"/></svg>${btn('Correct answer', 'quiet small')}`,
+  el => { const t = one(el, '.tick'), play = () => { t.classList.remove('done'); t.getBoundingClientRect(); t.classList.add('done'); }; one(el, '.btn').onclick = play; return play; });
+
+add('Badge pop', 'A new reward grows past its size and settles.', 'yes', 'gem pikoo morning store',
+  'Each shell-bulb that lights up on lock three, and stars at the end of a stage.',
+  `@keyframes pop {
+  0%   { transform: scale(.6); }
+  55%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.badge.earned { animation: pop .5s ease-out; }`,
+  a => star('medal ' + (a ? 'pop' : '')) + btn('Win a star', 'quiet small'),
+  el => { const m = one(el, '.medal'), play = () => { m.classList.remove('got'); m.getBoundingClientRect(); m.classList.add('got'); }; one(el, '.btn').onclick = play; return play; });
+
+add('Undo, don’t confirm', 'Do it at once and offer a way back, instead of asking “Are you sure?”.', 'yes', 'pikoo store',
+  'Taking a thing out of the basket or a shell out of its window. For permanent deletes, still ask.',
+  `removeGem(gem);
+showMessage('Gem removed', { button: 'Undo', onClick: () => addGem(gem) });`,
+  () => `<div class="tray"></div><div class="row act"></div>` + SAY(),
+  (el, a) => {
+    let n = 3; const t = one(el, '.tray'), act = one(el, '.act');
+    const draw = m => {
+      t.innerHTML = gem('blue').repeat(n) || '<span style="padding:6px">Empty tray</span>';
+      act.innerHTML = m === 'ask' ? '<span>Are you sure?</span>' + btn('Yes', 'small yes') + btn('No', 'small quiet no') : btn(n ? 'Remove a gem' : 'Fill the tray', 'small quiet rm') + (m === 'undo' ? btn('Undo', 'small un') : '');
+      const f = (s, fn) => { const b = one(act, s); if (b) b.onclick = fn; };
+      f('.rm', () => { if (!n) { n = 3; say(el, ''); draw(); } else if (a) { n--; say(el, 'Gem removed'); draw('undo'); one(act, '.un').focus({ preventScroll: true }); } else { draw('ask'); one(act, '.yes').focus({ preventScroll: true }); } });
+      f('.yes', () => { n--; say(el, 'Gem removed'); draw(); one(act, '.rm').focus({ preventScroll: true }); }); f('.no', () => { draw(); one(act, '.rm').focus({ preventScroll: true }); });
+      f('.un', () => { n++; say(el, 'Gem is back', 'good'); draw(); one(act, '.rm').focus({ preventScroll: true }); });
+    };
+    draw();
+  });
+
+add('Toast stack', 'New messages sit on top of older ones instead of replacing them.', 'maybe', 'morning',
+  'Quick wins in a row, like “Photo saved”. Most of our screens show one message at a time.',
+  `toasts.unshift(newToast);
+toasts.slice(3).forEach(t => t.remove());     // keep only three
+toasts.forEach((t, i) => t.style.setProperty('--n', i));
+
+.toast { transform: translateY(calc(var(--n) * -12px)) scale(calc(1 - var(--n) * .06)); }`,
+  a => `<div class="toasts ${a ? 'stack' : ''}" role="status"></div>${btn('Save a photo', 'quiet small')}`,
+  (el, a) => {
+    const box = one(el, '.toasts'); let n = 0;
+    const play = () => {
+      const t = document.createElement('div'); t.className = 'toast new'; t.textContent = `Photo ${++n} saved`; t.style.setProperty('--n', 0);
+      if (!a) box.replaceChildren(t); else { box.append(t); t.getBoundingClientRect(); const list = [...box.children].reverse(); list.slice(3).forEach(x => x.remove()); list.slice(0, 3).forEach((x, i) => x.style.setProperty('--n', i)); }
+      t.classList.remove('new'); setTimeout(() => t.remove(), 5000);
+    };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Inline validation', 'Helpful feedback appears next to the field while typing.', 'yes', 'pikoo morning',
+  'Rules about the format, like “a number cannot start with 0”. Do not mark the maths answer until Enter.',
+  `input.oninput = () => {
+  const v = input.value;
+  hint.textContent =
+    v[0] === '0'  ? 'A number cannot start with 0' :
+    v.length < 4  ? \`\${4 - v.length} more digits\` : 'Ready. Press Enter';
+};`,
+  a => { const id = 'c' + ++uid; return `<form class="field" novalidate><label for="${id}">Make a 4-digit number</label><input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn small">Enter</button></form>` + SAY(); },
+  (el, a) => {
+    const i = one(el, 'input');
+    const check = () => { const v = i.value.trim(), left = 4 - v.length; return /\D/.test(v) ? ['Use digits only', 'bad'] : v[0] === '0' ? ['A number cannot start with 0', 'bad'] : left ? [`${left} more ${left === 1 ? 'digit' : 'digits'}`, ''] : ['Ready. Press Enter', 'good']; };
+    if (a) i.oninput = () => i.value ? say(el, ...check()) : say(el, ''); else i.oninput = () => say(el, '');
+    one(el, 'form').onsubmit = e => { e.preventDefault(); const ok = check()[1] === 'good'; ok ? say(el, `${i.value} is set`, 'good') : a ? say(el, ...check()) : say(el, 'Invalid input', 'bad'); };
+  });
+
+add('Liquid heart', 'The heart fills up from the bottom and bounces.', 'maybe', 'store',
+  'A “save this word” button in the word list. The maths games have nothing to mark as a favorite.',
+  `.fill { clip-path: inset(100% 0 0 0); transition: clip-path .5s ease-out; }   /* empty */
+[aria-pressed="true"] .fill { clip-path: inset(0); }                          /* full */`,
+  a => { const d = 'M12 20.500C5 15.500 2.500 12 2.500 8.500A4.700 4.700 0 0 1 12 6.800a4.700 4.700 0 0 1 9.500 1.700c0 3.500-2.500 7-9.500 12z'; return `<button type="button" class="heart ${a ? 'liquid' : ''}" aria-pressed="false" aria-label="Save this word"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="full" d="${d}"/><path class="line" d="${d}"/></svg></button>` + SAY('Tap the heart'); },
+  el => { const b = one(el, 'button'), play = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); say(el, v ? 'Saved' : 'Not saved'); }; b.onclick = play; return play; });
+
+add('Dither explosion', 'A picture breaks into small square pixels.', 'maybe', 'gem',
+  'Breaking a stone in Gem Hunt, once per stone. Keep it under a second so it does not delay the next step.',
+  `// 1. draw the gem on a canvas and read its pixels
+// 2. give every 5px square a speed and move it each frame
+dots.forEach(d => {
+  ctx.fillStyle = d.color;
+  ctx.fillRect(d.x + d.vx * t, d.y + d.vy * t + 160 * t * t, 5, 5);
+});`,
+  () => `<canvas width="480" height="264" style="width:240px;height:132px" role="img" aria-label="A red gem"></canvas>${btn('Break the gem', 'quiet small')}`,
+  (el, a) => {
+    const c = one(el, 'canvas'), g = c.getContext('2d'); let stop = () => {}, t;
+    const draw = x => { x.setTransform(9, 0, 0, 9, 132, 20); GEM_PATHS.forEach((d, i) => { x.fillStyle = GEMS.red[i]; x.fill(new Path2D(d)); }); x.setTransform(1, 0, 0, 1, 0, 0); };
+    const full = () => { g.clearRect(0, 0, 480, 264); draw(g); };
+    const dots = sample(draw, 480, 264, 10).map(d => ({ ...d, vx: (d.x - 240) * (1 + Math.random() * 2.5), vy: (d.y - 150) * (1 + Math.random() * 2) - 120 }));
+    full();
+    const play = () => {
+      stop(); clearTimeout(t); full();
+      if (!a || calm.matches) { g.clearRect(0, 0, 480, 264); t = setTimeout(full, 900); return; }
+      stop = tween(850, p => { g.clearRect(0, 0, 480, 264); g.globalAlpha = 1 - p * p; dots.forEach(d => { g.fillStyle = d.c; g.fillRect(d.x + d.vx * p, d.y + d.vy * p + 320 * p * p, 10, 10); }); g.globalAlpha = 1; }, () => { t = setTimeout(full, 350); });
+    };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Delete collapse', 'A removed row closes up, so the eye can follow.', 'yes', 'store',
+  'Crossing things off the store list once they are in the basket.',
+  `.row { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s, opacity .2s; }
+.row.gone { grid-template-rows: 0fr; opacity: 0; }
+.row > div { overflow: hidden; }`,
+  a => `<div class="rows ${a ? 'soft' : ''}">${['Hammer', 'Tape', 'Torch'].map(t => `<div class="r"><div><div class="in">${t}<button type="button" aria-label="Remove ${t}">${ico('bin')}</button></div></div></div>`).join('')}</div>${btn('Reset list', 'quiet small')}`,
+  (el, a) => {
+    const rows = all(el, '.r'), reset = one(el, '.btn'), timers = new Map();
+    rows.forEach(r => one(r, 'button').onclick = () => {
+      if (r.classList.contains('gone')) return;
+      r.classList.add('gone'); r.inert = true;
+      const next = rows.find(x => !x.classList.contains('gone')); (next ? one(next, 'button') : reset).focus({ preventScroll: true });
+      timers.set(r, setTimeout(() => { r.hidden = true; }, a && !calm.matches ? 320 : 0));
+    });
+    reset.onclick = () => rows.forEach(r => { clearTimeout(timers.get(r)); r.hidden = false; r.inert = false; r.classList.remove('gone'); });
+  });
+
+/* ---------- Moving pieces ---------- */
+group('motion', 'Moving pieces');
+
+add('Strong ease-out', 'Starts fast and stops softly, instead of one constant speed.', 'yes', 'gem pikoo',
+  'The gem cart rolling in, shells sliding into the windows and lock pins popping out.',
+  `.cart {
+  transition: transform .8s cubic-bezier(.16, 1, .3, 1);   /* fast start, soft stop */
+}
+/* The basic version is the same 0.8s with "linear" */`,
+  a => `<div class="track"><div class="cart ${a ? 'out' : ''}">${cart}</div></div>${btn('Move the cart', 'quiet small')}` + SAY(a ? 'Fast start, soft stop' : 'Same speed all the way'),
+  el => { const play = () => one(el, '.cart').classList.toggle('there'); one(el, '.btn').onclick = play; return play; });
+
+add('Drag lift', 'The piece you hold grows, tilts and throws a shadow.', 'yes', 'pikoo',
+  'Dragging number shells into the lock windows. The lift also keeps the digit visible around a finger.',
+  `.piece { transition: transform .2s ease-out, filter .2s; }
+.piece.held {
+  transform: scale(1.16) rotate(-4deg);
+  filter: drop-shadow(0 14px 10px rgba(14, 26, 64, .33));
+}`,
+  a => `<div class="area"><button type="button" class="piece ${a ? 'lift' : ''}" aria-label="Shell 8. Drag it or use the arrow keys">${shell(8)}</button></div>` + SAY('Drag the shell'),
+  el => {
+    const area = one(el, '.area'), p = one(el, '.piece'); let s = null, x = 0, y = 0;
+    const put = (nx, ny) => { const mx = Math.max(0, (area.clientWidth - 68) / 2); x = clamp(nx, -mx, mx); y = clamp(ny, -40, 42); p.style.translate = `${x}px ${y}px`; };
+    p.onpointerdown = e => { s = [e.clientX - x, e.clientY - y]; p.setPointerCapture(e.pointerId); p.classList.add('held'); };
+    p.onpointermove = e => { if (s) put(e.clientX - s[0], e.clientY - s[1]); };
+    p.onpointerup = p.onpointercancel = () => { s = null; p.classList.remove('held'); };
+    p.onkeydown = e => { const d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (d) { e.preventDefault(); put(x + d[0], y + d[1]); p.classList.add('held'); } };
+    p.onkeyup = p.onblur = () => { if (!s) p.classList.remove('held'); };
+  });
+
+add('Exploded view', 'A whole object moves apart so you can count its parts.', 'yes', 'gem',
+  'Showing that a gem cut into 4 has four equal quarters. The idea can also show 5/4 as one whole and one extra piece.',
+  `.part { transition: transform .5s ease-out; }
+.open .part { transform: translate(var(--dx), var(--dy)); }
+
+<g class="part" style="--dx: -14px; --dy: -12px">…</g>`,
+  a => {
+    const q = [['M75 66V6L15 66z', -14, -12, '#8CE6BE'], ['M75 66V6l60 60z', 14, -12, '#2FB37C'], ['M75 66v60L15 66z', -14, 12, '#2FB37C'], ['M75 66v60l60-60z', 14, 12, '#1C7F57']];
+    return `<svg class="cutgem ${a ? 'explode' : ''}" viewBox="0 0 150 132" role="img" aria-label="Gem cut into four quarters">${q.map(([d, x, y, c]) => `<g class="p" style="--dx:${x}px;--dy:${y}px"><path d="${d}" fill="${c}"/></g>`).join('')}<path class="cuts" d="${a ? '' : 'M75 6v120M15 66h120'}" stroke="#fff" stroke-width="3"/></svg>${btn('Cut the gem', 'quiet small')}`;
+  },
+  el => { const g = one(el, '.cutgem'), b = one(el, '.btn'), play = () => { b.textContent = g.classList.toggle('open') ? 'Join the gem' : 'Cut the gem'; }; b.onclick = play; return play; });
+
+add('Filter reflow', 'When some items are hidden, the rest slide to their new places.', 'maybe', 'store',
+  'Sorting the cupboard into kinds of tools. Never move answer choices while a child is choosing.',
+  `const before = tile.getBoundingClientRect();
+hideOthers();
+const after = tile.getBoundingClientRect();
+tile.animate([
+  { transform: \`translate(\${before.left - after.left}px, \${before.top - after.top}px)\` },
+  { transform: 'none' }
+], { duration: 350, easing: 'ease-out' });`,
+  () => `<div class="tiles">${['red', 'blue', 'green', 'red', 'blue', 'blue'].map(c => `<span data-c="${c}">${gem(c)}</span>`).join('')}</div>${btn('Only blue gems', 'quiet small')}`,
+  (el, a) => {
+    const t = all(el, '.tiles span'), b = one(el, '.btn'); let f = false;
+    const play = () => {
+      const old = t.map(x => x.hidden ? null : x.getBoundingClientRect()); f = !f;
+      t.forEach(x => { x.getAnimations().forEach(n => n.cancel()); x.hidden = f && x.dataset.c !== 'blue'; }); b.textContent = f ? 'Show all gems' : 'Only blue gems';
+      if (a && !calm.matches) t.forEach((x, i) => { if (x.hidden) return; const n = x.getBoundingClientRect(), o = old[i]; x.animate(o ? [{ transform: `translate(${o.left - n.left}px,${o.top - n.top}px)` }, { transform: 'none' }] : [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: OUT }); });
+    };
+    b.onclick = play; return play;
+  });
+
+add('Scroll reveal stagger', 'List items arrive one after another.', 'maybe', 'gem',
+  'The gem list before Level 2. Keep the gap short, and never delay an instruction this way.',
+  `items.forEach((item, i) => item.animate(
+  [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+  { duration: 350, delay: i * 70, easing: 'ease-out', fill: 'backwards' }
+));
+// start it from an IntersectionObserver when the list scrolls into view`,
+  () => `<ol class="steps"><li>2½ emeralds</li><li>1⅓ sapphires</li><li>3½ rubies</li></ol>${btn('Show the list', 'quiet small')}`,
+  (el, a) => {
+    const li = all(el, 'li'); let t;
+    const play = () => { clearTimeout(t); li.forEach(x => { x.getAnimations().forEach(n => n.cancel()); x.style.visibility = 'hidden'; }); t = setTimeout(() => li.forEach((x, i) => { x.style.visibility = ''; if (a && !calm.matches) x.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: i * 70, easing: OUT, fill: 'backwards' }); }), 250); };
+    one(el, '.btn').onclick = play;
+    if (a && !calm.matches) { const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .6 }); io.observe(one(el, '.steps')); }
+    return play;
+  });
+
+add('Velocity tilt', 'The value bubble leans in the direction you slide.', 'maybe', 'morning',
+  'The “How many signs did you photograph?” slider. It is a small extra, so add it last.',
+  `slider.oninput = () => {
+  const change = slider.value - last;
+  bubble.style.transform = \`rotate(\${clamp(change * 8, -24, 24)}deg)\`;
+  last = slider.value;
+  clearTimeout(timer);
+  timer = setTimeout(() => bubble.style.transform = '', 90);
+};`,
+  a => `<div class="slide ${a ? 'tilt' : ''}"><span class="bubble" aria-hidden="true">6</span><input type="range" min="0" max="20" value="6" aria-label="Number of signs"></div>` + SAY('Move the slider'),
+  (el, a) => { const r = one(el, 'input'), b = one(el, '.bubble'); let last = 6, t; const place = v => { b.textContent = v; b.style.left = `calc(8px + ${v / 20} * (100% - 16px))`; }; place(6); r.oninput = () => { const v = +r.value; place(v); if (a && !calm.matches) { b.style.transform = `rotate(${clamp((v - last) * 8, -24, 24)}deg)`; clearTimeout(t); t = setTimeout(() => { b.style.transform = ''; }, 90); } last = v; }; });
+
+add('Carousel depth', 'The chosen one is large and in front, the others step back.', 'maybe', 'morning',
+  'Choosing a planet on the segment screen. Skip it when there are only two choices.',
+  `.card { transition: transform .4s ease-out, opacity .4s; }
+card.style.transform = \`translateX(\${pos * 84}px) scale(\${pos ? .72 : 1})\`;
+card.style.opacity = pos ? .6 : 1;                // pos: -1 left, 0 chosen, 1 right`,
+  a => `<div class="crew ${a ? 'depth' : 'flatrow'}">${Object.keys(FACES).map(n => `<span>${face(n)}${n}</span>`).join('')}</div>${btn('Next', 'quiet small')}` + SAY(),
+  (el, a) => {
+    const s = all(el, '.crew span'), names = Object.keys(FACES); let i = 0;
+    const draw = () => { s.forEach((x, k) => { const p = (k - i + 7) % 5 - 2, far = Math.abs(p) > 1; x.style.transform = `translateX(${p * (a ? 84 : 80)}px) scale(${a && p ? .72 : 1})`; x.style.opacity = far ? 0 : a && p ? .6 : 1; x.style.zIndex = p ? 1 : 2; x.classList.toggle('now', !p); }); };
+    draw(); const play = () => { i = (i + 1) % 5; draw(); say(el, `${names[i]} is chosen`); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+/* ---------- Menus and lists ---------- */
+group('menus', 'Menus and lists');
+
+const openTip = (el, a, html) => {
+  const b = one(el, '.iconbtn'), box = one(el, '.corner');
+  const close = back => { const t = one(box, '.tip'); if (t) { t.remove(); b.setAttribute('aria-expanded', false); if (back) b.focus({ preventScroll: true }); } };
+  const play = () => {
+    if (one(box, '.tip')) return close();
+    const t = document.createElement('div'); t.className = 'tip ' + (a ? 'from' : 'centre'); t.innerHTML = html; box.append(t); b.setAttribute('aria-expanded', true);
+    on(t, 'button', 'click', (e, x) => { say(el, `${x.textContent} pressed`); close(true); });
+  };
+  b.onclick = play; box.onkeydown = e => { if (e.key === 'Escape') close(true); };
+  return play;
+};
+add('Origin-aware popovers', 'A tip grows out of the button that opened it.', 'yes', 'gem pikoo',
+  'The hint bulb. The child sees that the hint came from the bulb and where it will go back to.',
+  `.tip {
+  transform-origin: bottom right;     /* the corner nearest to the button */
+  animation: grow .28s ease-out;
+}
+@keyframes grow { from { transform: scale(.4); opacity: 0; } }`,
+  () => `<div class="corner br"><button type="button" class="iconbtn" aria-label="Hint" aria-expanded="false">${ico('hint')}</button></div>` + SAY('Tap the bulb'),
+  (el, a) => openTip(el, a, 'Compare the digits from the left until they are different.'));
+
+add('Origin-aware menu', 'A menu opens from its own button, not from the middle.', 'yes', 'gem morning store',
+  'The Pause menu. Escape or a second tap closes it.',
+  `.menu {
+  transform-origin: top left;         /* the menu button is above it, on the left */
+  animation: grow .28s ease-out;
+}`,
+  () => `<div class="corner tl"><button type="button" class="iconbtn" aria-label="Menu" aria-expanded="false">${ico('menu')}</button></div>` + SAY('Tap the menu button'),
+  (el, a) => openTip(el, a, '<button type="button">Listen again</button><button type="button">Go home</button>'));
+
+add('Bottom sheet spring', 'A panel slides up from the bottom and settles.', 'maybe', 'morning store',
+  'Pause and settings on a phone. On a computer or smart board, use a normal box in the center.',
+  `.sheet { transform: translateY(100%); transition: transform .5s cubic-bezier(.2, 1.35, .4, 1); }
+.sheet.open { transform: none; }`,
+  a => `<div class="phone">${btn('Pause', 'small open-it')}<div class="sheet ${a ? 'spring' : ''}" inert><b>Lesson paused</b>${btn('Keep going', 'small close-it')}</div></div>`,
+  el => {
+    const s = one(el, '.sheet'), o = one(el, '.open-it'), c = one(el, '.close-it');
+    const set = (v, focus) => { s.classList.toggle('open', v); s.inert = !v; if (focus) (v ? c : o).focus({ preventScroll: true }); };
+    o.onclick = () => set(true, true); c.onclick = () => set(false, true); return () => set(!s.classList.contains('open'));
+  });
+
+const makeTabs = (names, cls) => a => `<div class="tabs ${cls} ${a ? 'move' : ''}" role="group" aria-label="Choose one"><i></i>${names.map((n, i) => `<button type="button" aria-pressed="${!i}">${n}</button>`).join('')}</div>` + SAY(`${names[0]} is open`);
+const wireTabs = el => {
+  const bs = all(el, '.tabs button'), mark = one(el, 'i'); let k = 0;
+  const set = i => { k = i; bs.forEach((b, n) => b.setAttribute('aria-pressed', n === i)); mark.style.width = bs[i].offsetWidth + 'px'; mark.style.transform = `translateX(${bs[i].offsetLeft}px)`; };
+  bs.forEach((b, i) => b.onclick = () => { set(i); say(el, `${b.textContent} is open`); });
+  new ResizeObserver(() => set(k)).observe(one(el, '.tabs'));
+  return () => { set((k + 1) % bs.length); say(el, `${bs[k].textContent} is open`); };
+};
+add('Tab pill glide', 'The highlight slides to the new tab.', 'maybe', 'gem store',
+  'Switching between Level 1 and Level 2, or office and workshop.',
+  `pill.style.width = tab.offsetWidth + 'px';
+pill.style.transform = \`translateX(\${tab.offsetLeft}px)\`;
+
+.pill { transition: transform .32s ease-out, width .32s ease-out; }`,
+  makeTabs(['Office', 'Workshop'], ''), wireTabs);
+
+add('Underline sweep', 'The line under the active tab slides across.', 'maybe', 'store',
+  'A quieter choice than the pill, for a teacher page or a word list with sections.',
+  `line.style.width = tab.offsetWidth + 'px';
+line.style.transform = \`translateX(\${tab.offsetLeft}px)\`;
+
+.line { height: 3px; transition: transform .32s ease-out, width .32s ease-out; }`,
+  makeTabs(['Signs', 'Tools', 'Words'], 'under'), wireTabs);
+
+add('Masked scroll edges', 'A soft fade at the edge says there is more to scroll.', 'maybe', 'morning store',
+  'A row of photos or word cards. Better still, fit all answer choices without scrolling.',
+  `.row {
+  overflow-x: auto;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+}`,
+  a => `<div class="strip-x ${a ? 'mask' : ''}" tabindex="0" role="region" aria-label="Places">${['Entrance', 'Corridor', 'Pantry', 'Meeting room', 'Reception'].map(t => `<span>${t}</span>`).join('')}</div>` + SAY('Scroll sideways'),
+  (el, a) => { const s = one(el, '.strip-x'); if (a) s.onscroll = () => { const start = s.scrollLeft < 6, end = s.scrollLeft > s.scrollWidth - s.clientWidth - 6; s.classList.toggle('mid', !start && !end); s.classList.toggle('end', end); }; });
+
+add('Sticky header shrink', 'The title gets smaller when you scroll, to leave more room.', 'maybe', 'store',
+  'Long word lists on a phone. The maths games fit on one screen and do not scroll.',
+  `list.onscroll = () => {
+  if (list.scrollTop > 30) header.classList.add('small');
+  if (list.scrollTop < 4)  header.classList.remove('small');
+};`,
+  a => `<div class="scroller" tabindex="0" role="region" aria-label="Word list"><div class="bar ${a ? 'shrinks' : ''}">My word list</div>${['Hammer', 'Spanner', 'Torch', 'Stapler', 'Tape', 'Screwdriver', 'Photocopier'].map(t => `<p>${t}</p>`).join('')}<p></p></div>` + SAY('Scroll the list'),
+  (el, a) => { if (!a) return; const s = one(el, '.scroller'), b = one(el, '.bar'); s.onscroll = () => { if (s.scrollTop > 30) b.classList.add('small'); if (s.scrollTop < 4) b.classList.remove('small'); }; });
+
+add('Swipe actions', 'Swipe a row to uncover its extra button.', 'no', '',
+  'Children will not find a hidden swipe. Fine for a teacher list, if a visible button does the same job.',
+  `row.onpointermove = e => {
+  if (startX === null) return;
+  row.style.transform = \`translateX(\${clamp(e.clientX - startX, -92, 0)}px)\`;
+};
+row.onpointerup = e => {
+  const open = e.clientX - startX < -40;
+  row.style.transform = open ? 'translateX(-92px)' : '';
+};`,
+  a => a ? `<div class="swipe"><button type="button" class="del" inert>Remove</button><div class="front"><span>Photo of a sign</span><button type="button" class="more" aria-expanded="false" aria-label="More for this photo">${ico('more')}</button></div></div>${btn('Bring it back', 'quiet small undo')}` + SAY('Swipe left, or tap the dots')
+    : `<div class="swipe plainrow"><div class="front"><span>Photo of a sign</span><button type="button" class="del">Remove</button></div></div>${btn('Bring it back', 'quiet small undo')}` + SAY('The red button is always there'),
+  (el, a) => {
+    const row = one(el, '.swipe'), front = one(el, '.front'), del = one(el, '.del'), more = one(el, '.more'); let x0 = null, open = false;
+    const set = v => { open = v; front.style.transform = v ? 'translateX(-92px)' : ''; del.inert = !v; more.setAttribute('aria-expanded', v); };
+    const remove = () => { if (row.style.visibility) return; row.style.visibility = 'hidden'; say(el, 'Photo removed'); one(el, '.undo').focus({ preventScroll: true }); };
+    del.onclick = remove;
+    // some phone browsers drop the first click after a swipe, so a finger lifting on the button also counts
+    del.onpointerup = e => { const r = del.getBoundingClientRect(); if (e.pointerType === 'touch' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) remove(); };
+    one(el, '.undo').onclick = () => { row.style.visibility = ''; if (a) set(false); say(el, 'Photo is back', 'good'); };
+    if (!a) return;
+    more.onclick = () => set(!open);
+    front.onpointerdown = e => { if (e.target.closest('button')) return; x0 = e.clientX + (open ? 92 : 0); front.setPointerCapture(e.pointerId); front.classList.add('drag'); };
+    front.onpointermove = e => { if (x0 !== null) front.style.transform = `translateX(${clamp(e.clientX - x0, -92, 0)}px)`; };
+    front.onpointerup = e => { if (x0 === null) return; front.classList.remove('drag'); set(e.clientX - x0 < -40); x0 = null; };
+    front.onpointercancel = () => { x0 = null; front.classList.remove('drag'); set(open); };
+  });
+
+add('Avatar fan-out', 'A small pile of faces spreads out when tapped.', 'maybe', 'gem',
+  'Showing which miners share the gems in this chamber, before the sharing step.',
+  `.face { transform: translateX(calc((var(--i) - 1.5) * 20px)); transition: transform .4s ease-out; }
+.open .face { transform: translateX(calc((var(--i) - 1.5) * 62px)); }`,
+  a => `<div class="fan ${a ? 'moves' : ''}" role="img" aria-label="Chiku, Bobo, Golu and Mitthu">${['Chiku', 'Bobo', 'Golu', 'Mitthu'].map((n, i) => `<span style="--i:${i}">${face(n)}</span>`).join('')}</div>${btn('Show the miners', 'quiet small')}`,
+  el => { const f = one(el, '.fan'), b = one(el, '.btn'), play = () => { b.textContent = f.classList.toggle('open') ? 'Close' : 'Show the miners'; }; b.onclick = play; return play; });
+
+add('Recently viewed', 'Remember the last things opened, so it is quick to go back.', 'yes', 'morning store',
+  'The segment screen: a “Carry on” link to the last stage saves the child from searching.',
+  `recent = [stage, ...recent.filter(s => s !== stage)].slice(0, 2);
+localStorage.setItem('recent', JSON.stringify(recent));`,
+  a => `${a ? '<p class="recent">Carry on: nothing yet</p>' : ''}<div class="links">${['Read the note', 'Fix the note', 'Name it'].map(t => `<button type="button">${t}</button>`).join('')}</div>` + SAY(a ? '' : 'Nothing is remembered'),
+  (el, a) => { let r = []; on(el, '.links button', 'click', (e, b) => { const t = b.textContent; say(el, `Opened: ${t}`); if (a) { r = [t, ...r.filter(x => x !== t)].slice(0, 2); one(el, '.recent').innerHTML = `Carry on: <b>${r.join(', ')}</b>`; } }); });
+
+add('Smart defaults', 'Start with sensible choices already made.', 'yes', 'gem pikoo morning store',
+  'Sound on, captions on, normal speed. The child can press Play without opening settings.',
+  `<select name="captions">
+  <option selected>On</option>
+  <option>Off</option>
+</select>`,
+  a => `<div class="row" style="flex-wrap:nowrap;width:min(270px,100%)">${[['Sound', 'On', 'Off'], ['Captions', 'On', 'Off']].map(([n, ...o]) => { const id = 's' + ++uid; return `<div class="field"><label for="${id}">${n}</label><select id="${id}">${a ? '' : '<option value="">Choose</option>'}${o.map(v => `<option>${v}</option>`).join('')}</select></div>`; }).join('')}</div>${btn('Play', 'small')}` + SAY(a ? 'Ready to play' : ''),
+  el => { one(el, '.btn').onclick = () => { const ok = all(el, 'select').every(s => s.value); say(el, ok ? 'Game started' : 'Choose every setting first', ok ? 'good' : 'bad'); }; });
+
+const TOOLS = [['Hammer'], ['Screwdriver'], ['Spanner', 'wrench'], ['Torch', 'flashlight'], ['Photocopier', 'xerox'], ['Stapler'], ['Tape', 'sellotape']];
+const distance = (a, b) => { const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] !== b[j - 1])); prev = t; } } return d[b.length]; };
+const findTools = (q, kind) => { q = q.trim().toLowerCase(); if (!q) return []; return TOOLS.filter(t => t.some((w, i) => { w = w.toLowerCase(); return kind ? w.includes(q) || q.length > 2 && distance(q, w.slice(0, Math.max(q.length, w.length - 2))) <= Math.ceil(q.length / 4) || distance(q, w) <= Math.floor(q.length / 4) : !i && w.includes(q); })).map(t => t[0] + (kind && t[1] && !t[0].toLowerCase().includes(q) ? ` (also called ${t[1]})` : '')); };
+add('Forgiving search', 'Small spelling mistakes and other names still find the thing.', 'maybe', 'store',
+  'Searching the word list: “hamer” finds Hammer, “xerox” finds Photocopier. Never use it to mark spelling.',
+  `const tools = [['Hammer'], ['Photocopier', 'xerox'], ['Torch', 'flashlight']];
+// distance() counts how many letters must change
+const found = tools.filter(names => names.some(n =>
+  distance(query.toLowerCase(), n.toLowerCase()) <= query.length / 4
+));`,
+  () => { const id = 'q' + ++uid; return `<div class="field"><label for="${id}">Find a tool</label><input id="${id}" value="hamer" autocomplete="off" spellcheck="false"></div><ul class="hits" aria-live="polite"></ul>`; },
+  (el, a) => { const i = one(el, 'input'), u = one(el, '.hits'), go = () => { const r = findTools(i.value, a).slice(0, 2); u.replaceChildren(...(r.length ? r : [i.value.trim() ? 'Nothing found' : 'Type a name']).map(t => Object.assign(document.createElement('li'), { textContent: t }))); }; i.oninput = go; go(); });
+
+add('Search expand', 'A search icon opens into a full search box.', 'no', '',
+  'Our lessons have a fixed order, so children do not search. It could suit a teacher page.',
+  `.search { width: 48px; transition: width .32s ease-out; }
+.search.open { width: 240px; }`,
+  a => `<div class="grow ${a ? 'moves' : ''}"><button type="button" aria-expanded="false" aria-label="Search">${ico('search')}</button><input aria-label="Search lessons" placeholder="Search lessons" autocomplete="off"></div>` + SAY('Tap the icon'),
+  el => { const g = one(el, '.grow'), b = one(el, 'button'), i = one(el, 'input'), play = focus => { const v = g.classList.toggle('open'); b.setAttribute('aria-expanded', v); if (v && focus) i.focus({ preventScroll: true }); if (!v) i.value = ''; }; b.onclick = () => play(true); i.onkeydown = e => { if (e.key === 'Escape') { play(); b.focus({ preventScroll: true }); } }; return () => play(false); });
+
+/* ---------- Forms ---------- */
+group('forms', 'Forms for teachers and parents');
+
+add('Show password rules upfront', 'List the rules first and tick them off while typing.', 'no', '',
+  'Children do not log in to our games. Use it for a teacher or parent account.',
+  `const rules = { long: v => v.length >= 8, number: v => /\\d/.test(v) };
+input.oninput = () => {
+  for (const [id, test] of Object.entries(rules))
+    document.getElementById(id).classList.toggle('ok', test(input.value));
+};`,
+  a => { const id = 'p' + ++uid; return `<div class="field"><label for="${id}">New password</label><input id="${id}" type="password" autocomplete="new-password" ${a ? `aria-describedby="${id}r"` : ''}>${a ? `<ul class="rules" id="${id}r"><li>8 or more characters</li><li>At least one number</li></ul>` : ''}</div>${btn('Save', 'small')}` + SAY('Demo only, nothing is saved'); },
+  (el, a) => { const i = one(el, 'input'), t = [v => v.length >= 8, v => /\d/.test(v)]; if (a) i.oninput = () => all(el, 'li').forEach((l, k) => l.classList.toggle('ok', t[k](i.value))); one(el, '.btn').onclick = () => { const ok = t.every(f => f(i.value)); say(el, ok ? 'Password is fine' : a ? 'Check the two rules above' : 'Password not accepted', ok ? 'good' : 'bad'); }; });
+
+add('Mark optional fields', 'Say which boxes can be left empty.', 'maybe', 'morning',
+  'The staff badge, if a nickname is added. Better still, do not ask for what we do not need.',
+  `<label for="nick">Nickname <span>(optional)</span></label>
+<input id="nick">`,
+  a => { const x = 'o' + ++uid; return `<form class="field" novalidate><label for="${x}">Name</label><input id="${x}" autocomplete="off"><label for="${x}b">Nickname${a ? ' (optional)' : ''}</label><input id="${x}b" autocomplete="off"><button class="btn small">Save</button></form>` + SAY(); },
+  (el, a) => { one(el, 'form').onsubmit = e => { e.preventDefault(); const [n, k] = all(el, 'input').map(i => i.value.trim()); !n ? say(el, 'Enter your name', 'bad') : k || a ? say(el, 'Saved', 'good') : say(el, 'Saved. Nickname was not needed', ''); }; });
+
+add('Floating label', 'The label moves up and stays visible after typing.', 'no', '',
+  'A normal label above the box is easier for children to read. Use this only in tight teacher forms.',
+  `<input id="school" placeholder=" ">
+<label for="school">School name</label>
+
+input:focus + label,
+input:not(:placeholder-shown) + label { transform: translateY(-11px) scale(.8); }`,
+  a => { const id = 'l' + ++uid; return a ? `<div class="float"><input class="inp" id="${id}" placeholder=" " autocomplete="off"><label for="${id}">School name</label></div>` + SAY('Type: the label stays') : `<div class="field"><input id="${id}" placeholder="School name" aria-label="School name" autocomplete="off"></div>` + SAY('Type: the label disappears'); });
+
+add('OTP auto advance', 'The cursor jumps to the next box after each digit.', 'maybe', 'pikoo',
+  'The idea suits the shell lock: after one window is filled, the next one becomes active.',
+  `boxes.forEach((box, i) => {
+  box.oninput = () => { if (box.value) boxes[i + 1]?.focus(); };
+  box.onkeydown = e => {
+    if (e.key === 'Backspace' && !box.value) boxes[i - 1]?.focus();
+  };
+});`,
+  () => `<div class="otp" role="group" aria-label="4-digit code">${[1, 2, 3, 4].map(n => `<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit ${n}">`).join('')}</div>` + SAY('Type any 4 digits'),
+  (el, a) => {
+    const b = all(el, 'input'), done = () => say(el, b.every(x => x.value) ? 'Code entered' : 'Type any 4 digits', b.every(x => x.value) ? 'good' : '');
+    b.forEach((x, i) => {
+      x.oninput = () => { x.value = x.value.replace(/\D/g, ''); if (a && x.value) b[i + 1]?.focus(); done(); };
+      if (!a) return;
+      x.onkeydown = e => { if (e.key === 'Backspace' && !x.value && i) b[i - 1].focus(); };
+      x.onpaste = e => { e.preventDefault(); const d = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4 - i); [...d].forEach((c, k) => { b[i + k].value = c; }); b[Math.min(i + d.length, 3)].focus(); done(); };
+    });
+  });
+
+add('Address autocomplete', 'Suggest full answers after a few letters.', 'no', '',
+  'Only for a school or city box on a sign-up page. The games never ask for an address.',
+  `input.oninput = () => {
+  const q = input.value.toLowerCase();
+  const matches = q ? places.filter(p => p.toLowerCase().includes(q)).slice(0, 2) : [];
+  showList(matches);                        // tap one to fill the box
+};`,
+  a => { const id = 'a' + ++uid; return `<div class="field combo"><label for="${id}">Place of work</label><input id="${id}" autocomplete="off" ${a ? `role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${id}l"` : ''}>${a ? `<ul id="${id}l" role="listbox" aria-label="Places" hidden></ul>` : ''}</div>` + SAY(a ? 'Type “river” or “city”' : 'Type the full address'); },
+  (el, a) => {
+    if (!a) return;
+    const P = ['Riverside Office, Block A', 'Riverside Workshop, Gate 2', 'City Station, Platform 1', 'City Library, Main Road'], i = one(el, 'input'), u = one(el, 'ul'); let k = -1;
+    const items = () => all(u, 'li'), hide = () => { u.hidden = true; k = -1; i.setAttribute('aria-expanded', false); i.removeAttribute('aria-activedescendant'); };
+    const pick = t => { i.value = t; hide(); say(el, 'Filled in', 'good'); };
+    const mark = () => { items().forEach((l, n) => l.setAttribute('aria-selected', n === k)); k >= 0 ? i.setAttribute('aria-activedescendant', items()[k].id) : i.removeAttribute('aria-activedescendant'); };
+    i.oninput = () => { const q = i.value.trim().toLowerCase(), m = q ? P.filter(p => p.toLowerCase().includes(q)).slice(0, 2) : []; if (!m.length) return hide(); k = -1; u.innerHTML = m.map((t, n) => `<li role="option" id="${u.id}${n}" aria-selected="false">${t}</li>`).join(''); u.hidden = false; i.setAttribute('aria-expanded', true); items().forEach(l => l.onpointerdown = e => { e.preventDefault(); pick(l.textContent); }); };
+    i.onkeydown = e => { if (u.hidden) return; const n = items().length; if (e.key === 'ArrowDown') k = (k + 1) % n; else if (e.key === 'ArrowUp') k = (k - 1 + n) % n; else if (e.key === 'Enter' && k >= 0) { e.preventDefault(); return pick(items()[k].textContent); } else if (e.key === 'Escape') return hide(); else return; e.preventDefault(); mark(); };
+    i.onblur = hide;
+  });
+
+/* ---------- Surfaces and show effects ---------- */
+group('show', 'Surfaces and show effects');
+
+add('Concentric radius', 'Inner corners are rounder or tighter to match the outer corners.', 'yes', 'gem pikoo morning store',
+  'The board around the number keys, and pictures inside white cards.',
+  `.outer { border-radius: 28px; padding: 12px; }
+.inner { border-radius: 16px; }          /* 28 - 12 = 16 */`,
+  a => `<div class="nest ${a ? 'good' : ''}"><div>${a ? '28 − 12 = 16' : '28 and 28'}</div></div>` + SAY(a ? 'The gap is even all around' : 'The gap is thicker at the corners'));
+
+add('Alpha borders', 'A see-through border suits any background color.', 'yes', 'gem pikoo',
+  'Cards that sit on painted backgrounds, like the cave and the sea.',
+  `.on-light { border: 2px solid rgba(0, 0, 0, .15); }
+.on-dark  { border: 2px solid rgba(255, 255, 255, .2); }`,
+  a => `<div class="tint ${a ? 'good' : ''}"><div><span></span></div><div><span></span></div></div>` + SAY(a ? 'Border blends with both' : 'Same gray looks wrong on both'));
+
+add('Layered shadows', 'Two or three soft shadows look more real than one hard one.', 'yes', 'morning store',
+  'White cards in the Module 2 lessons. Use few of them, because big shadows are slow on cheap phones.',
+  `.card {
+  box-shadow:
+    0 1px 2px rgba(14, 26, 64, .14),
+    0 4px 8px rgba(14, 26, 64, .10),
+    0 16px 32px rgba(14, 26, 64, .12);
+}`,
+  a => `<div class="lay ${a ? 'good' : ''}">Stage 1</div>`);
+
+add('Spotlight border', 'A glow on the border follows the pointer.', 'no', '',
+  'Needs a mouse and teaches nothing. A clear selected state does more for a child.',
+  `card.onpointermove = e => {
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--x', e.clientX - r.left + 'px');
+  card.style.setProperty('--y', e.clientY - r.top + 'px');
+};
+.card { background: radial-gradient(circle 90px at var(--x) var(--y), #3557C5, #D3DAEA); padding: 3px; }`,
+  a => `<div class="glow ${a ? 'lit' : ''}"><div>${gem('blue')}Sapphire</div></div>` + SAY('Move over the card'),
+  (el, a) => { if (!a) return; const g = one(el, '.glow'); el.onpointermove = e => { if (calm.matches) return; const r = g.getBoundingClientRect(); g.style.setProperty('--x', e.clientX - r.left + 'px'); g.style.setProperty('--y', e.clientY - r.top + 'px'); }; });
+
+add('Dark mode wipe', 'The dark theme spreads out from the button as a circle.', 'maybe', 'gem',
+  'Not for a theme switch, but the same circle works for entering the dark mine.',
+  `.dark-layer { clip-path: circle(0 at 50% 100%); transition: clip-path .65s ease-out; }
+.is-dark .dark-layer { clip-path: circle(150% at 50% 100%); }`,
+  a => `<div class="room ${a ? 'wipe' : ''}"><span>Outside the mine</span><div class="night" aria-hidden="true">Inside the mine</div></div>${btn('Go inside', 'quiet small')}`,
+  el => { const r = one(el, '.room'), b = one(el, '.btn'), play = () => { const v = r.classList.toggle('dark'); one(r, 'span').setAttribute('aria-hidden', v); one(r, '.night').setAttribute('aria-hidden', !v); b.textContent = v ? 'Go outside' : 'Go inside'; }; b.onclick = play; return play; });
+
+add('Before/after hero', 'Drag a handle to compare two pictures in the same place.', 'maybe', 'gem morning',
+  'A rough stone and its cut gem, or a safe and an unsafe workplace. Good as a small activity.',
+  `<input type="range" min="0" max="100" value="50" aria-label="Compare">
+
+range.oninput = () => box.style.setProperty('--x', range.value + '%');
+
+.after-image { clip-path: inset(0 0 0 var(--x)); }`,
+  a => a ? `<div class="cmp"><div class="lay1">${rock}</div><div class="lay2">${gem('red')}</div><input type="range" min="0" max="100" value="50" aria-label="Compare stone and gem"><i></i></div>` + SAY('Drag the handle') : `<div class="cmp" style="--x:100%"><div class="lay1">${rock}</div><div class="lay2">${gem('red')}</div></div>${btn('Show the gem', 'quiet small')}`,
+  (el, a) => { const c = one(el, '.cmp'); if (a) { const r = one(el, 'input'); r.oninput = () => c.style.setProperty('--x', r.value + '%'); return; } const b = one(el, '.btn'); let v = false; b.onclick = () => { v = !v; c.style.setProperty('--x', v ? '0%' : '100%'); b.textContent = v ? 'Show the stone' : 'Show the gem'; }; });
+
+add('Liquid distortion', 'The picture ripples like water while it changes.', 'maybe', 'pikoo',
+  'The café sign turning from CLOSED to OPEN under water. Once only, because this effect is heavy on phones.',
+  `<filter id="wave">
+  <feTurbulence baseFrequency=".02 .05" numOctaves="2" result="noise"/>
+  <feDisplacementMap in="SourceGraphic" in2="noise" scale="0"/>
+</filter>
+// raise scale 0 → 40 → 0 and change the picture in the middle
+map.setAttribute('scale', Math.sin(progress * Math.PI) * 40);`,
+  a => { const id = 'wave' + ++uid; return `${a ? `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02 .05" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>` : ''}<div class="sign" data-f="${id}">CLOSED</div>${btn('Change the sign', 'quiet small')}`; },
+  (el, a) => {
+    const s = one(el, '.sign'), m = one(el, 'feDisplacementMap'); let t = 'CLOSED', stop = () => {};
+    const play = () => { stop(); t = t === 'OPEN' ? 'CLOSED' : 'OPEN'; if (!a || calm.matches) { s.textContent = t; return; } s.style.filter = `url(#${s.dataset.f})`; stop = tween(900, p => { m.setAttribute('scale', Math.sin(p * Math.PI) * 40); if (p > .5) s.textContent = t; }, () => { s.style.filter = ''; }); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+add('Particle portrait', 'Many small dots form a picture and move away from a touch.', 'no', '',
+  'Looks nice on a cover, but it uses battery and adds nothing to the lesson.',
+  `dots.forEach(d => {
+  d.vx += (d.homeX - d.x) * .06;         // pull each dot home
+  d.vy += (d.homeY - d.y) * .06;
+  if (near(d, pointer)) pushAway(d);
+  d.x += d.vx *= .82;                    // slow down a little every frame
+  d.y += d.vy *= .82;
+});`,
+  a => `<canvas width="480" height="280" style="width:240px;height:140px" role="img" aria-label="A shell"></canvas>${btn(a ? 'Scatter the dots' : 'Show the shell', 'quiet small')}`,
+  (el, a) => {
+    const c = one(el, 'canvas'), g = c.getContext('2d'); let raf = 0, ptr = null, t;
+    const draw = x => { x.setTransform(6.4, 0, 0, 6.4, 112, 0); x.fillStyle = '#E98F58'; x.fill(new Path2D(SHELL)); x.strokeStyle = '#8F3D0C'; x.lineWidth = 1.7; x.stroke(new Path2D('M20 35V12M14 34 10 15M26 34l4-19')); x.setTransform(1, 0, 0, 1, 0, 0); };
+    if (!a) { draw(g); const play = () => { g.clearRect(0, 0, 480, 280); clearTimeout(t); t = setTimeout(() => draw(g), 500); }; one(el, '.btn').onclick = play; return play; }
+    const dots = sample(draw, 480, 280, 9).map(d => ({ hx: d.x, hy: d.y, x: d.x, y: d.y, vx: 0, vy: 0, c: d.c }));
+    const paint = () => { g.clearRect(0, 0, 480, 280); dots.forEach(d => { g.fillStyle = d.c; g.beginPath(); g.arc(d.x, d.y, 3.6, 0, 7); g.fill(); }); };
+    const step = () => {
+      let moving = 0;
+      dots.forEach(d => { d.vx += (d.hx - d.x) * .06; d.vy += (d.hy - d.y) * .06; if (ptr) { const dx = d.x - ptr[0], dy = d.y - ptr[1], r = Math.hypot(dx, dy) || 1; if (r < 60) { d.vx += dx / r * (60 - r) * .14; d.vy += dy / r * (60 - r) * .14; } } d.x += d.vx *= .82; d.y += d.vy *= .82; moving = Math.max(moving, Math.abs(d.vx) + Math.abs(d.vy), Math.abs(d.hx - d.x)); });
+      paint(); raf = moving > .1 ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!raf && !calm.matches) raf = requestAnimationFrame(step); };
+    c.onpointermove = e => { const r = c.getBoundingClientRect(); ptr = [(e.clientX - r.left) * 480 / r.width, (e.clientY - r.top) * 280 / r.height]; wake(); };
+    c.onpointerleave = () => { ptr = null; wake(); };
+    paint();
+    const play = () => { if (calm.matches) return; dots.forEach(d => { d.x = Math.random() * 480; d.y = Math.random() * 280; d.vx = d.vy = 0; }); wake(); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+const letters = (t, cls) => `<div class="${cls}" role="img" aria-label="${t}">${[...t].map(c => `<b aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</b>`).join('')}</div>`;
+add('Magnetic type', 'Letters bend toward the mouse.', 'no', '',
+  'Letters that move are hard to read, and touch screens have no mouse to follow.',
+  `letters.forEach(l => {
+  const dx = pointerX - l.x, dy = pointerY - l.y;
+  const pull = Math.max(0, 1 - Math.hypot(dx, dy) / 90) * .35;
+  l.el.style.transform = \`translate(\${dx * pull}px, \${dy * pull}px)\`;
+});`,
+  () => `<div class="pull">${letters('GEM HUNT', 'mag')}</div>` + SAY('Move a mouse over the letters'),
+  (el, a) => { if (!a) return; const box = one(el, '.pull'), bs = all(el, 'b'); box.onpointermove = e => { if (calm.matches) return; const r = box.getBoundingClientRect(), o = one(el, '.mag').getBoundingClientRect(), base = bs[0].offsetLeft; bs.forEach(b => { const x = o.left + b.offsetLeft - base + b.offsetWidth / 2, dx = e.clientX - x, dy = e.clientY - (r.top + r.height / 2), k = Math.max(0, 1 - Math.hypot(dx, dy) / 90) * .35; b.style.transform = `translate(${dx * k}px,${dy * k}px)`; }); }; box.onpointerleave = () => bs.forEach(b => { b.style.transform = ''; }); });
+
+add('Spotlight reveal', 'A moving light shows what is hidden in the dark.', 'yes', 'gem',
+  'Bobo’s head-torch searching the cave. The child has a reason to explore, so it is part of the play.',
+  `.hidden-layer {
+  mask-image: radial-gradient(circle 54px at var(--x) var(--y), #000 55%, transparent);
+}
+cave.onpointermove = e => {
+  cave.style.setProperty('--x', e.offsetX + 'px');
+  cave.style.setProperty('--y', e.offsetY + 'px');
+};`,
+  a => `<div class="cave ${a ? 'torch' : ''}">${a ? '' : '<span>It is dark in here</span>'}<div class="found">${gem('red')}<span>A ruby!</span></div></div>${btn('Light everything', 'quiet small')}` + SAY(a ? 'Move the torch around the cave' : 'Everything shows at once'),
+  (el, a) => { const c = one(el, '.cave'), b = one(el, '.btn'); b.onclick = () => { b.textContent = c.classList.toggle('all') ? 'Make it dark' : 'Light everything'; }; if (a) c.onpointermove = c.onpointerdown = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); }; });
+
+add('Gravity headline', 'Letters fall in and settle on the line.', 'maybe', 'gem pikoo',
+  'The game title on the cover, one time. Not on instructions, because the child has to wait to read.',
+  `letters.forEach((l, i) => l.animate(
+  [{ transform: 'translateY(-110px) rotate(-18deg)' }, { transform: 'none' }],
+  { duration: 620, delay: i * 45, easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'backwards' }
+));`,
+  () => letters('GEM HUNT', 'fall') + btn('Drop the title', 'quiet small'),
+  (el, a) => { const b = all(el, 'b'), w = one(el, '.fall'); let t; const play = () => { b.forEach(x => x.getAnimations().forEach(n => n.cancel())); if (a && !calm.matches) b.forEach((x, i) => x.animate([{ transform: `translateY(-110px) rotate(${i % 2 ? 18 : -18}deg)` }, { transform: 'none' }], { duration: 620, delay: i * 45, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' })); else { clearTimeout(t); w.style.visibility = 'hidden'; t = setTimeout(() => { w.style.visibility = ''; }, 200); } }; one(el, '.btn').onclick = play; return play; });
+
+add('Split-flap headline', 'Letters flip over like an old station board.', 'maybe', 'morning',
+  'The railway station scene, as a real station board. Not on the safety signs, which must be read at once.',
+  `tile.animate([{ transform: 'none' }, { transform: 'rotateX(-90deg)' }], { duration: 130 })
+  .onfinish = () => {
+    tile.textContent = newLetter;
+    tile.animate([{ transform: 'rotateX(90deg)' }, { transform: 'none' }], { duration: 130 });
+  };`,
+  () => `<div class="flaps" role="img" aria-label="PLATFORM 4">${[...'PLATFORM 4'].map(c => `<b aria-hidden="true">${c}</b>`).join('')}</div>${btn('Next message', 'quiet small')}`,
+  (el, a) => {
+    const w = ['PLATFORM 4', 'GATE 2 NOW'], f = one(el, '.flaps'), b = all(el, 'b'); let i = 0, run = 0;
+    const play = () => { i ^= 1; const me = ++run; f.setAttribute('aria-label', w[i]); b.forEach((x, k) => { const c = w[i][k]; x.getAnimations().forEach(n => n.cancel()); if (!a || calm.matches) { x.textContent = c; return; } if (x.textContent === c) return; x.animate([{ transform: 'none' }, { transform: 'rotateX(-90deg)' }], { duration: 130, delay: k * 40, fill: 'forwards' }).onfinish = e => { if (me !== run) return; x.textContent = c; e.target.cancel(); x.animate([{ transform: 'rotateX(90deg)' }, { transform: 'none' }], { duration: 130 }); }; }); };
+    one(el, '.btn').onclick = play; return play;
+  });
+
+/* ===== 4. Build the page from the list ===== */
+const VERDICT = { yes: 'Use it', maybe: 'Sometimes', no: 'Skip' };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const list = document.getElementById('list'), nav = document.getElementById('nav'), count = document.getElementById('count');
+const search = document.getElementById('search'), verdict = document.getElementById('verdict'), game = document.getElementById('game'), empty = document.getElementById('empty');
+
+GROUPS.forEach(g => {
+  const items = ITEMS.filter(i => i.group === g.id), sec = document.createElement('section');
+  sec.className = 'group'; sec.id = g.id; sec.innerHTML = `<h2>${g.name}</h2>`;
+  items.forEach(i => {
+    const card = document.createElement('article'); card.className = 'item'; card.id = i.id; i.card = card;
+    const where = i.games.length ? ` <span class="sr">Games: </span>` : '';
+    card.innerHTML = `
+      <div class="item-head"><div><h3>${i.name}</h3><p>${i.what}</p></div></div>
+      <div class="pair"><div class="side-panel"><h4>Before</h4><div class="stage"></div></div><div class="side-panel"><h4>After</h4><div class="stage"></div></div></div>
+      <div class="fit"><span class="tag ${i.verdict}">${VERDICT[i.verdict]}</span><p>${i.note}${where}${i.games.length ? `<br><span style="color:var(--mute);font-size:15px">${i.games.map(k => GAMES[k]).join(', ')}</span>` : ''}</p></div>
+      <details class="code"><summary>Code</summary><div class="code-box"><pre tabindex="0">${esc(i.code)}</pre><button type="button" class="copy">Copy</button></div></details>`;
+    const plays = all(card, '.stage').map((el, n) => { el.innerHTML = i.view(!!n); return i.wire && i.wire(el, !!n); });
+    if (plays.every(p => typeof p === 'function')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'both'; b.textContent = 'Play both'; b.setAttribute('aria-label', `Play both: ${i.name}`);
+      b.onclick = () => plays.forEach(p => p()); one(card, '.item-head').append(b);
+    }
+    const copy = one(card, '.copy');
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(i.code); copy.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(one(card, 'pre')); copy.textContent = 'Selected'; }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+    };
+    i.text = [i.name, i.what, i.note, g.name, ...i.games.map(k => GAMES[k])].join(' ').toLowerCase();
+    sec.append(card);
+  });
+  list.append(sec);
+  nav.insertAdjacentHTML('beforeend', `<a href="#${g.id}" data-g="${g.id}">${g.name}<span>${items.length}</span></a>`);
+});
+
+function filter() {
+  const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
+  ITEMS.forEach(i => { const ok = words.every(w => i.text.includes(w)) && (!verdict.value || i.verdict === verdict.value) && (!game.value || i.games.includes(game.value)); i.card.hidden = !ok; shown += ok; });
+  GROUPS.forEach(g => { const n = ITEMS.filter(i => i.group === g.id && !i.card.hidden).length; document.getElementById(g.id).hidden = !n; const a = one(nav, `[data-g="${g.id}"]`); a.hidden = !n; one(a, 'span').textContent = n; });
+  count.textContent = shown === ITEMS.length ? `${shown} details` : `Showing ${shown} of ${ITEMS.length} details`;
+  empty.hidden = shown > 0;
+}
+search.oninput = verdict.onchange = game.onchange = filter;
+document.getElementById('clear').onclick = () => { search.value = verdict.value = game.value = ''; filter(); search.focus(); };
+filter();
+
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) all(nav, 'a').forEach(a => { const here = a.dataset.g === e.target.id; a.classList.toggle('here', here); here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); }), { rootMargin: '-15% 0px -75%' });
+all(list, '.group').forEach(s => seen.observe(s));
+const calmNote = () => { document.getElementById('calm').hidden = !calm.matches; };
+calm.addEventListener('change', calmNote); calmNote();
+if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+</script>
+</body>
+</html>
